@@ -1,0 +1,244 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: Arial, sans-serif;
+    }
+
+    .header {
+      margin-bottom: 25px;
+    }
+
+    h1 {
+      font-size: 32px;
+      margin: 0 0 5px;
+    }
+
+    .subtitle {
+      color: #94a3b8;
+      font-size: 13px;
+    }
+
+    .profile {
+      padding: 20px;
+      background: #1e293b;
+      border-radius: 18px;
+      margin-bottom: 25px;
+    }
+
+    .level {
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .xp {
+      height: 8px;
+      background: #334155;
+      border-radius: 10px;
+      margin: 15px 0 8px;
+      overflow: hidden;
+    }
+
+    .xp-fill {
+      height: 100%;
+      width: 0%;
+      background: #818cf8;
+    }
+
+    .section-title {
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: #94a3b8;
+      margin-bottom: 15px;
+    }
+
+    .module {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: #1e293b;
+      border-radius: 15px;
+      padding: 18px;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+
+    .icon {
+      font-size: 28px;
+      width: 38px;
+      text-align: center;
+    }
+
+    .module-name {
+      font-size: 17px;
+      font-weight: bold;
+    }
+
+    .module-description {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 5px;
+    }
+
+    .arrow {
+      margin-left: auto;
+      color: #64748b;
+      font-size: 24px;
+    }
+
+    .footer {
+      text-align: center;
+      color: #64748b;
+      font-size: 12px;
+      margin-top: 30px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="header">
+    <h1>LifeOS</h1>
+    <div class="subtitle">
+      PERSONAL MANAGEMENT SYSTEM
+    </div>
+  </div>
+
+  <div class="profile">
+
+    <div id="username">
+      Добро пожаловать
+    </div>
+
+    <br>
+
+    <div class="level">Уровень 1</div>
+
+    <div class="xp">
+      <div class="xp-fill"></div>
+    </div>
+
+    <div class="subtitle">0 / 100 XP</div>
+
+  </div>
+
+  <div class="section-title">МОДУЛИ СИСТЕМЫ</div>
+
+  <div class="module" onclick="openModule('training')">
+    <div class="icon">🏋️</div>
+    <div>
+      <div class="module-name">Тренировки</div>
+      <div class="module-description">
+        Физическое развитие
+      </div>
+    </div>
+    <div class="arrow">›</div>
+  </div>
+
+  <div class="module" onclick="openModule('finance')">
+    <div class="icon">💰</div>
+    <div>
+      <div class="module-name">Финансы</div>
+      <div class="module-description">
+        Управление капиталом
+      </div>
+    </div>
+    <div class="arrow">›</div>
+  </div>
+
+  <div class="module" onclick="openModule('goals')">
+    <div class="icon">🎯</div>
+    <div>
+      <div class="module-name">Цели</div>
+      <div class="module-description">
+        Личные достижения
+      </div>
+    </div>
+    <div class="arrow">›</div>
+  </div>
+
+  <div class="module" onclick="openModule('habits')">
+    <div class="icon">📅</div>
+    <div>
+      <div class="module-name">Привычки</div>
+      <div class="module-description">
+        Ежедневные задания
+      </div>
+    </div>
+    <div class="arrow">›</div>
+  </div>
+
+  <div class="module" onclick="openModule('character')">
+    <div class="icon">🎮</div>
+    <div>
+      <div class="module-name">Персонаж</div>
+      <div class="module-description">
+        Уровень, навыки и достижения
+      </div>
+    </div>
+    <div class="arrow">›</div>
+  </div>
+
+  <div class="module" onclick="openModule('analytics')">
+    <div class="icon">📊</div>
+    <div>
+      <div class="module-name">Аналитика</div>
+      <div class="module-description">
+        Статистика развития
+      </div>
+    </div>
+    <div class="arrow">›</div>
+  </div>
+
+  <div class="footer">
+    LifeOS Engine · v0.1.0 Alpha
+  </div>
+
+  <script>
+
+    const tg = window.Telegram?.WebApp;
+
+    if (tg) {
+      tg.ready();
+      tg.expand();
+
+      const user = tg.initDataUnsafe?.user;
+
+      if (user) {
+        document.getElementById("username")
+          .textContent = "Привет, " + user.first_name;
+      }
+    }
+
+    function openModule(module) {
+
+      const message = module === "training"
+        ? "Модуль Training скоро будет подключён"
+        : "Модуль находится в разработке";
+
+      if (tg && tg.initData) {
+        tg.showAlert(message);
+      } else {
+        alert(message);
+      }
+
+    }
+
+  </script>
+
+</body>
+</html>
