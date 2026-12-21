@@ -1,6 +1,6 @@
 
 // ========================================
-// LifeOS Frontend Engine v0.6.0
+// LifeOS Frontend Engine v0.7.0
 // ========================================
 
 const API_URL =
@@ -10,14 +10,12 @@ const telegram = window.Telegram?.WebApp;
 
 const LifeOS = {
 
-  version: "0.6.0",
-
+  version: "0.7.0",
   user: null,
   profile: null,
   programs: [],
   exercises: [],
   activeWorkout: null,
-
   initialized: false,
   currentScreen: "home",
   navigation: []
@@ -25,16 +23,12 @@ const LifeOS = {
 };
 
 
-// ========================================
 // СЕРВЕРНЫЙ API
-// ========================================
 
 async function api(action, data = {}) {
 
   if (!telegram?.initData) {
-    throw new Error(
-      "Открой LifeOS через Telegram"
-    );
+    throw new Error("Открой LifeOS через Telegram");
   }
 
   const response = await fetch(API_URL, {
@@ -46,11 +40,9 @@ async function api(action, data = {}) {
     },
 
     body: JSON.stringify({
-
       action: action,
       initData: telegram.initData,
       data: data
-
     }),
 
     redirect: "follow"
@@ -64,28 +56,92 @@ async function api(action, data = {}) {
   const result = await response.json();
 
   if (!result.ok) {
-
     throw new Error(
       result.message || "Ошибка сервера"
     );
-
   }
 
   return result.data;
+}
+
+
+// ПОДКЛЮЧЕНИЕ МОДУЛЕЙ
+
+function loadStylesheet(url) {
+
+  return new Promise((resolve, reject) => {
+
+    const link = document.createElement("link");
+
+    link.rel = "stylesheet";
+    link.href = url;
+
+    link.onload = resolve;
+
+    link.onerror = () => reject(
+      new Error("Не удалось загрузить стили")
+    );
+
+    document.head.appendChild(link);
+
+  });
+}
+
+
+function loadScript(url) {
+
+  return new Promise((resolve, reject) => {
+
+    const script = document.createElement("script");
+
+    script.src = url;
+
+    script.onload = resolve;
+
+    script.onerror = () => reject(
+      new Error("Не удалось загрузить модуль")
+    );
+
+    document.head.appendChild(script);
+
+  });
+}
+
+
+let exerciseModulePromise = null;
+
+async function loadExerciseModule() {
+
+  if (!exerciseModulePromise) {
+
+    exerciseModulePromise = Promise.all([
+
+      loadStylesheet("exercises.css?v=1.0.0"),
+
+      loadScript("exercises.js?v=1.0.0")
+
+    ]).catch(error => {
+
+      exerciseModulePromise = null;
+
+      throw error;
+
+    });
+
+  }
+
+  return exerciseModulePromise;
 
 }
 
 
-// ========================================
-// АВТОРИЗАЦИЯ И ПРОФИЛЬ
-// ========================================
+// АВТОРИЗАЦИЯ
 
 async function authenticate() {
 
   LifeOS.user = await api("auth");
 
   return LifeOS.user;
-
 }
 
 
@@ -93,25 +149,16 @@ async function loadProfile() {
 
   LifeOS.profile = await api("getProfile");
 
-  const username =
-    document.getElementById("username");
-
-  if (username) {
-
-    username.textContent =
-      "Привет, " +
-      LifeOS.user.displayName;
-
-  }
+  setText(
+    "username",
+    "Привет, " + LifeOS.user.displayName
+  );
 
   return LifeOS.profile;
-
 }
 
 
-// ========================================
 // НАВИГАЦИЯ
-// ========================================
 
 function showScreen(screenName, saveHistory = true) {
 
@@ -134,9 +181,7 @@ function showScreen(screenName, saveHistory = true) {
 
   document.querySelectorAll(".screen")
     .forEach(screen => {
-
       screen.classList.remove("active");
-
     });
 
   target.classList.add("active");
@@ -146,7 +191,6 @@ function showScreen(screenName, saveHistory = true) {
   window.scrollTo(0, 0);
 
   updateBackButton();
-
 }
 
 
@@ -156,7 +200,6 @@ function goBack() {
     LifeOS.navigation.pop() || "home";
 
   showScreen(previous, false);
-
 }
 
 
@@ -173,7 +216,6 @@ function updateBackButton() {
     telegram.BackButton.show();
 
   }
-
 }
 
 
@@ -184,27 +226,18 @@ function hapticFeedback() {
     telegram?.HapticFeedback
       ?.impactOccurred("light");
 
-  } catch (error) {
-
-    // Вибрация может не поддерживаться
-
-  }
+  } catch (error) {}
 
 }
 
 
-// ========================================
 // МОДУЛИ LIFEOS
-// ========================================
 
 function openModule(module) {
 
   if (!LifeOS.initialized) {
-
     alert("Дождись подключения к серверу");
-
     return;
-
   }
 
   hapticFeedback();
@@ -214,7 +247,6 @@ function openModule(module) {
     openTraining();
 
     return;
-
   }
 
   const names = {
@@ -228,32 +260,56 @@ function openModule(module) {
   };
 
   openPlaceholder(names[module] || module);
-
 }
 
 
-// ========================================
-// LIFEOS TRAINING
-// ========================================
+// TRAINING
 
 function openTraining() {
 
   showScreen("training");
 
   renderTrainingStats();
-
 }
 
 
-function openTrainingSection(section) {
+let openingExercises = false;
+
+async function openTrainingSection(section) {
 
   hapticFeedback();
+
+  if (section === "exercises") {
+
+    if (openingExercises) return;
+
+    openingExercises = true;
+
+    try {
+
+      await loadExerciseModule();
+
+      if (LifeOS.currentScreen === "training") {
+        await openExercises();
+      }
+
+    } catch (error) {
+
+      alert(error.message);
+
+    } finally {
+
+      openingExercises = false;
+
+    }
+
+    return;
+  }
 
   const names = {
 
     start: "Начать тренировку",
     programs: "Мои программы",
-    exercises: "Упражнения",
     history: "История тренировок",
     analytics: "Аналитика",
     records: "Личные рекорды",
@@ -264,24 +320,18 @@ function openTrainingSection(section) {
   openPlaceholder(
     names[section] || "Training"
   );
-
 }
 
 
 function openPlaceholder(title) {
 
-  document.getElementById(
-    "section-name"
-  ).textContent = title;
+  setText("section-name", title);
 
   showScreen("section");
-
 }
 
 
-// ========================================
-// СТАТИСТИКА ТРЕНИРОВОК
-// ========================================
+// СТАТИСТИКА
 
 function formatNumber(value) {
 
@@ -291,31 +341,22 @@ function formatNumber(value) {
     value === "" ||
     !Number.isFinite(Number(value))
   ) {
-
     return "—";
-
   }
 
   return Number(value).toLocaleString("ru-RU", {
-
     maximumFractionDigits: 1
-
   });
-
 }
 
 
 function setText(id, value) {
 
-  const element =
-    document.getElementById(id);
+  const element = document.getElementById(id);
 
   if (element) {
-
     element.textContent = value;
-
   }
-
 }
 
 
@@ -325,36 +366,22 @@ function renderTrainingStats() {
 
   if (!stats) return;
 
-  setText(
-    "stat-workouts",
-    formatNumber(stats.workouts)
-  );
+  const fields = {
 
-  setText(
-    "stat-sets",
-    formatNumber(stats.workingSets)
-  );
+    "stat-workouts": stats.workouts,
+    "stat-sets": stats.workingSets,
+    "stat-volume": stats.volumeKg,
+    "stat-reps": stats.totalReps,
+    "stat-duration": stats.durationMin,
+    "stat-rest": stats.averageRestSec
 
-  setText(
-    "stat-volume",
-    formatNumber(stats.volumeKg)
-  );
+  };
 
-  setText(
-    "stat-reps",
-    formatNumber(stats.totalReps)
+  Object.entries(fields).forEach(
+    ([id, value]) => {
+      setText(id, formatNumber(value));
+    }
   );
-
-  setText(
-    "stat-duration",
-    formatNumber(stats.durationMin)
-  );
-
-  setText(
-    "stat-rest",
-    formatNumber(stats.averageRestSec)
-  );
-
 }
 
 
@@ -400,57 +427,47 @@ async function refreshTrainingStats() {
     }, 1500);
 
   }
-
 }
 
 
-// ========================================
-// БУДУЩИЕ ФУНКЦИИ TRAINING
-// ========================================
+// БУДУЩИЕ МОДУЛИ
 
 async function loadPrograms() {
 
-  LifeOS.programs =
-    await api("getPrograms");
+  LifeOS.programs = await api("getPrograms");
 
   return LifeOS.programs;
-
 }
 
 
 async function loadExercises(query = "") {
 
   LifeOS.exercises = await api(
-
     "getExercises",
-
     { query: query }
-
   );
 
   return LifeOS.exercises;
-
 }
 
 
 async function loadActiveWorkout() {
 
-  LifeOS.activeWorkout =
-    await api("getActiveWorkout");
+  LifeOS.activeWorkout = await api(
+    "getActiveWorkout"
+  );
 
   return LifeOS.activeWorkout;
-
 }
 
 
-// ========================================
-// СТАТУС ПРИЛОЖЕНИЯ
-// ========================================
+// СТАТУС
 
 function setAppStatus(message, error = false) {
 
-  const element =
-    document.getElementById("app-status");
+  const element = document.getElementById(
+    "app-status"
+  );
 
   if (!element) return;
 
@@ -458,13 +475,10 @@ function setAppStatus(message, error = false) {
 
   element.style.color =
     error ? "#ef4444" : "#22c55e";
-
 }
 
 
-// ========================================
 // ЗАПУСК LIFEOS
-// ========================================
 
 async function initializeLifeOS() {
 
@@ -478,7 +492,6 @@ async function initializeLifeOS() {
       );
 
       return;
-
     }
 
     telegram.ready();
@@ -504,7 +517,16 @@ async function initializeLifeOS() {
 
     renderTrainingStats();
 
-    console.log("LifeOS v0.6.0 initialized");
+    const footer = document.querySelector(
+      "#screen-home .footer"
+    );
+
+    if (footer) {
+
+      footer.textContent =
+        "LifeOS Engine • v" + LifeOS.version;
+
+    }
 
   } catch (error) {
 
@@ -516,7 +538,6 @@ async function initializeLifeOS() {
     );
 
   }
-
 }
 
 
