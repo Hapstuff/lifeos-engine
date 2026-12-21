@@ -1,6 +1,6 @@
 
 // ========================================
-// LifeOS — Frontend Engine v1.0
+// LifeOS Frontend Engine v0.6.0
 // ========================================
 
 const API_URL =
@@ -10,18 +10,23 @@ const telegram = window.Telegram?.WebApp;
 
 const LifeOS = {
 
+  version: "0.6.0",
+
   user: null,
   profile: null,
   programs: [],
   exercises: [],
   activeWorkout: null,
-  initialized: false
+
+  initialized: false,
+  currentScreen: "home",
+  navigation: []
 
 };
 
 
 // ========================================
-// СВЯЗЬ С СЕРВЕРОМ
+// СЕРВЕРНЫЙ API
 // ========================================
 
 async function api(action, data = {}) {
@@ -72,7 +77,7 @@ async function api(action, data = {}) {
 
 
 // ========================================
-// АВТОРИЗАЦИЯ
+// АВТОРИЗАЦИЯ И ПРОФИЛЬ
 // ========================================
 
 async function authenticate() {
@@ -83,10 +88,6 @@ async function authenticate() {
 
 }
 
-
-// ========================================
-// ЗАГРУЗКА ПРОФИЛЯ
-// ========================================
 
 async function loadProfile() {
 
@@ -109,7 +110,302 @@ async function loadProfile() {
 
 
 // ========================================
-// ТРЕНИРОВОЧНЫЕ ПРОГРАММЫ
+// НАВИГАЦИЯ
+// ========================================
+
+function showScreen(screenName, saveHistory = true) {
+
+  const target = document.getElementById(
+    "screen-" + screenName
+  );
+
+  if (!target) return;
+
+  if (
+    saveHistory &&
+    LifeOS.currentScreen !== screenName
+  ) {
+
+    LifeOS.navigation.push(
+      LifeOS.currentScreen
+    );
+
+  }
+
+  document.querySelectorAll(".screen")
+    .forEach(screen => {
+
+      screen.classList.remove("active");
+
+    });
+
+  target.classList.add("active");
+
+  LifeOS.currentScreen = screenName;
+
+  window.scrollTo(0, 0);
+
+  updateBackButton();
+
+}
+
+
+function goBack() {
+
+  const previous =
+    LifeOS.navigation.pop() || "home";
+
+  showScreen(previous, false);
+
+}
+
+
+function updateBackButton() {
+
+  if (!telegram?.BackButton) return;
+
+  if (LifeOS.currentScreen === "home") {
+
+    telegram.BackButton.hide();
+
+  } else {
+
+    telegram.BackButton.show();
+
+  }
+
+}
+
+
+function hapticFeedback() {
+
+  try {
+
+    telegram?.HapticFeedback
+      ?.impactOccurred("light");
+
+  } catch (error) {
+
+    // Вибрация может не поддерживаться
+
+  }
+
+}
+
+
+// ========================================
+// МОДУЛИ LIFEOS
+// ========================================
+
+function openModule(module) {
+
+  if (!LifeOS.initialized) {
+
+    alert("Дождись подключения к серверу");
+
+    return;
+
+  }
+
+  hapticFeedback();
+
+  if (module === "Training") {
+
+    openTraining();
+
+    return;
+
+  }
+
+  const names = {
+
+    Finance: "Финансы",
+    Goals: "Цели",
+    Habits: "Привычки",
+    Character: "Персонаж",
+    Analytics: "Аналитика"
+
+  };
+
+  openPlaceholder(names[module] || module);
+
+}
+
+
+// ========================================
+// LIFEOS TRAINING
+// ========================================
+
+function openTraining() {
+
+  showScreen("training");
+
+  renderTrainingStats();
+
+}
+
+
+function openTrainingSection(section) {
+
+  hapticFeedback();
+
+  const names = {
+
+    start: "Начать тренировку",
+    programs: "Мои программы",
+    exercises: "Упражнения",
+    history: "История тренировок",
+    analytics: "Аналитика",
+    records: "Личные рекорды",
+    settings: "Настройки"
+
+  };
+
+  openPlaceholder(
+    names[section] || "Training"
+  );
+
+}
+
+
+function openPlaceholder(title) {
+
+  document.getElementById(
+    "section-name"
+  ).textContent = title;
+
+  showScreen("section");
+
+}
+
+
+// ========================================
+// СТАТИСТИКА ТРЕНИРОВОК
+// ========================================
+
+function formatNumber(value) {
+
+  if (
+    value === null ||
+    value === undefined ||
+    value === "" ||
+    !Number.isFinite(Number(value))
+  ) {
+
+    return "—";
+
+  }
+
+  return Number(value).toLocaleString("ru-RU", {
+
+    maximumFractionDigits: 1
+
+  });
+
+}
+
+
+function setText(id, value) {
+
+  const element =
+    document.getElementById(id);
+
+  if (element) {
+
+    element.textContent = value;
+
+  }
+
+}
+
+
+function renderTrainingStats() {
+
+  const stats = LifeOS.profile?.stats;
+
+  if (!stats) return;
+
+  setText(
+    "stat-workouts",
+    formatNumber(stats.workouts)
+  );
+
+  setText(
+    "stat-sets",
+    formatNumber(stats.workingSets)
+  );
+
+  setText(
+    "stat-volume",
+    formatNumber(stats.volumeKg)
+  );
+
+  setText(
+    "stat-reps",
+    formatNumber(stats.totalReps)
+  );
+
+  setText(
+    "stat-duration",
+    formatNumber(stats.durationMin)
+  );
+
+  setText(
+    "stat-rest",
+    formatNumber(stats.averageRestSec)
+  );
+
+}
+
+
+async function refreshTrainingStats() {
+
+  const button = document.getElementById(
+    "refresh-stats"
+  );
+
+  if (button.disabled) return;
+
+  button.disabled = true;
+
+  button.textContent = "Обновление...";
+
+  try {
+
+    await loadProfile();
+
+    renderTrainingStats();
+
+    setAppStatus("LifeOS Online");
+
+    button.textContent = "✓ Статистика обновлена";
+
+  } catch (error) {
+
+    button.textContent = "Ошибка обновления";
+
+    setAppStatus(error.message, true);
+
+    alert(error.message);
+
+  } finally {
+
+    setTimeout(() => {
+
+      button.textContent =
+        "↻ Обновить статистику";
+
+      button.disabled = false;
+
+    }, 1500);
+
+  }
+
+}
+
+
+// ========================================
+// БУДУЩИЕ ФУНКЦИИ TRAINING
 // ========================================
 
 async function loadPrograms() {
@@ -121,10 +417,6 @@ async function loadPrograms() {
 
 }
 
-
-// ========================================
-// СПРАВОЧНИК УПРАЖНЕНИЙ
-// ========================================
 
 async function loadExercises(query = "") {
 
@@ -140,10 +432,6 @@ async function loadExercises(query = "") {
 
 }
 
-
-// ========================================
-// АКТИВНАЯ ТРЕНИРОВКА
-// ========================================
 
 async function loadActiveWorkout() {
 
@@ -196,6 +484,14 @@ async function initializeLifeOS() {
     telegram.ready();
     telegram.expand();
 
+    if (telegram.BackButton) {
+
+      telegram.BackButton.onClick(goBack);
+
+      telegram.BackButton.hide();
+
+    }
+
     setAppStatus("Подключение к серверу...");
 
     await authenticate();
@@ -206,7 +502,9 @@ async function initializeLifeOS() {
 
     setAppStatus("LifeOS Online");
 
-    console.log("LifeOS initialized");
+    renderTrainingStats();
+
+    console.log("LifeOS v0.6.0 initialized");
 
   } catch (error) {
 
@@ -221,8 +519,6 @@ async function initializeLifeOS() {
 
 }
 
-
-// АВТОМАТИЧЕСКИЙ ЗАПУСК
 
 document.addEventListener(
   "DOMContentLoaded",
