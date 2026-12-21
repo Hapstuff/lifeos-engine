@@ -1,0 +1,147 @@
+
+.exercise-search,
+.exercise-filter {
+  width: 100%;
+  padding: 14px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  color: #f8fafc;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.exercise-search:focus,
+.exercise-filter:focus {
+  border-color: #818cf8;
+}
+
+.exercise-search::placeholder {
+  color: #94a3b8;
+}
+
+.exercise-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.exercise-filter {
+  min-width: 0;
+  color-scheme: dark;
+}
+
+.exercise-counter {
+  margin: 22px 0 12px;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.exercise-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.exercise-card {
+  width: 100%;
+  padding: 16px;
+  border-radius: 15px;
+  border: 1px solid #334155;
+  background: #1e293b;
+  text-align: left;
+}
+
+.exercise-card:active {
+  background: #334155;
+}
+
+.exercise-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.exercise-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  background: #312e81;
+  border-radius: 12px;
+  font-size: 23px;
+}
+
+.exercise-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.exercise-name {
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.exercise-description {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-top: 6px;
+}
+
+.exercise-arrow {
+  color: #94a3b8;
+  font-size: 23px;
+}
+
+.exercise-details {
+  padding: 18px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 16px;
+}
+
+.exercise-detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 16px 0;
+  border-bottom: 1px solid #334155;
+  font-size: 14px;
+}
+
+.exercise-detail-row:last-child {
+  border-bottom: none;
+}
+
+.exercise-detail-label {
+  color: #94a3b8;
+}
+
+.exercise-detail-value {
+  text-align: right;
+  font-weight: 600;
+}
+
+.exercise-empty {
+  padding: 30px 15px;
+  text-align: center;
+  color: #94a3b8;
+  line-height: 1.6;
+}
+
+.exercise-reset {
+  width: 100%;
+  padding: 12px;
+  margin-top: 12px;
+  background: transparent;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  color: #94a3b8;
+  font-size: 12px;
+}
