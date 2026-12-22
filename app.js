@@ -1,7 +1,5 @@
 
-// ========================================
-// LifeOS Frontend Engine v0.8.0
-// ========================================
+// LifeOS Frontend Engine v0.9.0
 
 const API_URL =
   "https://script.google.com/macros/s/AKfycbwHra5BxVYEumzKRi1Ljbp9xY1hheIyj7S2WOkmXmQIQI2QRDyi-qpWsn_OjUYJkamZ/exec";
@@ -9,7 +7,7 @@ const API_URL =
 const telegram = window.Telegram?.WebApp;
 
 const LifeOS = {
-  version: "0.8.0",
+  version: "0.9.0",
   user: null,
   profile: null,
   programs: [],
@@ -21,7 +19,7 @@ const LifeOS = {
 };
 
 
-// СЕРВЕРНЫЙ API
+// API
 
 async function api(action, data = {}) {
 
@@ -44,7 +42,6 @@ async function api(action, data = {}) {
     }),
 
     redirect: "follow"
-
   });
 
   if (!response.ok) {
@@ -87,7 +84,6 @@ function loadAsset(url, type) {
     } else {
 
       element.src = url;
-
     }
 
     element.onload = resolve;
@@ -108,7 +104,6 @@ function loadAsset(url, type) {
     moduleAssets.delete(url);
 
     throw error;
-
   });
 
   moduleAssets.set(url, promise);
@@ -132,8 +127,16 @@ async function loadProgramModule() {
   ]);
 }
 
+async function loadWorkoutModule() {
 
-// АВТОРИЗАЦИЯ И ПРОФИЛЬ
+  await Promise.all([
+    loadAsset("workout.css?v=1.0.0", "css"),
+    loadAsset("workout.js?v=1.0.0", "js")
+  ]);
+}
+
+
+// АВТОРИЗАЦИЯ
 
 async function authenticate() {
 
@@ -191,8 +194,32 @@ function showScreen(screenName, saveHistory = true) {
 
 function goBack() {
 
-  const previous =
+  if (
+    typeof WorkoutModule !== "undefined" &&
+    WorkoutModule.busy
+  ) {
+    return;
+  }
+
+  if (
+    typeof ProgramModule !== "undefined" &&
+    ProgramModule.busy
+  ) {
+    return;
+  }
+
+  let previous =
     LifeOS.navigation.pop() || "home";
+
+  if (
+    previous === "workout-select" &&
+    LifeOS.activeWorkout
+  ) {
+
+    previous = "training";
+
+    LifeOS.navigation = ["home"];
+  }
 
   showScreen(previous, false);
 }
@@ -208,7 +235,6 @@ function updateBackButton() {
   } else {
 
     telegram.BackButton.show();
-
   }
 }
 
@@ -223,7 +249,7 @@ function hapticFeedback() {
 }
 
 
-// МОДУЛИ LIFEOS
+// МОДУЛИ
 
 function openModule(module) {
 
@@ -273,8 +299,7 @@ async function openTrainingSection(section) {
   if (openingModule) return;
 
   if (
-    section === "exercises" ||
-    section === "programs"
+    ["exercises", "programs", "start"].includes(section)
   ) {
 
     openingModule = true;
@@ -289,12 +314,20 @@ async function openTrainingSection(section) {
           await openExercises();
         }
 
-      } else {
+      } else if (section === "programs") {
 
         await loadProgramModule();
 
         if (LifeOS.currentScreen === "training") {
           await openPrograms();
+        }
+
+      } else if (section === "start") {
+
+        await loadWorkoutModule();
+
+        if (LifeOS.currentScreen === "training") {
+          await openWorkoutModule();
         }
       }
 
@@ -311,7 +344,6 @@ async function openTrainingSection(section) {
   }
 
   const names = {
-    start: "Начать тренировку",
     history: "История тренировок",
     analytics: "Аналитика",
     records: "Личные рекорды",
@@ -389,6 +421,7 @@ async function refreshTrainingStats() {
   if (button.disabled) return;
 
   button.disabled = true;
+
   button.textContent = "Обновление...";
 
   try {
@@ -468,7 +501,7 @@ function setAppStatus(message, error = false) {
 }
 
 
-// ЗАПУСК LIFEOS
+// ЗАПУСК
 
 async function initializeLifeOS() {
 
