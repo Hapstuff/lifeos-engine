@@ -1,6 +1,6 @@
 
 // ========================================
-// LifeOS Training — Programs v1.0
+// LifeOS Training — Programs v2.0
 // ========================================
 
 const ProgramModule = {
@@ -28,6 +28,24 @@ function pElement(tag, className, text) {
   }
 
   return element;
+}
+
+function pExerciseHeader(item, size = 72) {
+  const header = pElement("div", "program-exercise-header");
+  const name = item.exercise_name || item.name || item.exercise_id;
+  const group = typeof exerciseLabel === "function"
+    ? exerciseLabel(item.muscle_group) : item.muscle_group;
+  const normalized = { ...item, name, muscle_group: group };
+  const icon = typeof createExerciseIcon === "function"
+    ? createExerciseIcon(normalized, size)
+    : pElement("div", "exercise-icon", "🏋️");
+  const info = pElement("div", "program-exercise-info");
+  info.appendChild(pElement("div", "program-exercise-name", name));
+  if (item.muscle_group) {
+    info.appendChild(pElement("div", "program-meta", group));
+  }
+  header.append(icon, info);
+  return header;
 }
 
 function pButton(text, callback, primary = false) {
@@ -90,6 +108,21 @@ function pScreen(id, title, contentId) {
 
 function setupProgramScreens() {
 
+  if (!document.getElementById("program-ui-v2-style")) {
+    const style = document.createElement("style");
+    style.id = "program-ui-v2-style";
+    style.textContent = `
+      .program-exercise-header { display:flex; align-items:center; gap:12px; min-width:0; }
+      .program-exercise-info { flex:1; min-width:0; overflow-wrap:anywhere; }
+      .program-exercise-header .program-meta { margin-top:4px; }
+      .program-choice { color:var(--text,#f8fafc); width:100%; }
+      .program-exercise { padding:14px 0; }
+      .program-field[hidden] { display:none !important; }
+      .program-status .program-exercise-header { margin-top:8px; }
+      .program-choice .program-exercise-name { text-align:left; }
+    `;
+    document.head.appendChild(style);
+  }
   if (pContent("screen-programs")) return;
 
   pScreen(
@@ -309,13 +342,7 @@ async function renderProgramDetails(programId) {
           "program-exercise"
         );
 
-        row.appendChild(
-          pElement(
-            "div",
-            "program-exercise-name",
-            exercise.exercise_name || exercise.exercise_id
-          )
-        );
+        row.appendChild(pExerciseHeader(exercise));
 
         const tags = pElement("div", "program-tags");
 
@@ -654,9 +681,9 @@ function renderAddExerciseForm(dayId) {
 
       const button = pElement(
         "button",
-        "program-choice",
-        item.name
+        "program-choice"
       );
+      button.appendChild(pExerciseHeader(item, 48));
 
       button.type = "button";
 
@@ -671,8 +698,10 @@ function renderAddExerciseForm(dayId) {
 
         ProgramModule.selectedExercise = item;
 
-        selected.textContent =
-          "Выбрано: " + item.name;
+        selected.replaceChildren(
+          pElement("div", "program-meta", "Выбрано:"),
+          pExerciseHeader(item, 72)
+        );
 
         rest.input.value =
           item.default_rest_sec === "" ||
