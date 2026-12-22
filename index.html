@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="rpg.css?v=1.0.0">
   <link rel="stylesheet" href="quests.css?v=1.0.0">
   <link rel="stylesheet" href="history.css?v=1.0.0">
+  <link rel="stylesheet" href="analytics.css?v=1.0.0">
   <link rel="stylesheet" href="rest-timer.css?v=1.0.0">
 
   <style>
@@ -352,6 +353,16 @@
     body:has(#rest-timer-panel.collapsed:not([hidden])) {
       padding-bottom: 100px;
     }
+
+  
+    .analytics-exercise-header { display:flex; align-items:center; gap:12px; margin-bottom:14px; min-width:0; }
+    .analytics-exercise-info { flex:1; min-width:0; overflow-wrap:anywhere; }
+    .analytics-exercise-name { font-size:16px; font-weight:700; }
+    .analytics-exercise-header .analytics-meta { margin-top:4px; }
+    .analytics-icon-fallback { width:72px; height:72px; flex-shrink:0; display:grid; place-items:center; background:#202020; border-radius:12px; font-size:28px; }
+    .analytics-record-card .analytics-record { margin-top:4px; }
+    .analytics-record-card .analytics-record-row { margin-top:10px; }
+    .analytics-record-card .analytics-record-row strong { color:#fbbf24; text-align:right; }
 
   </style>
 
@@ -721,6 +732,7 @@
 <script src="programs.js?v=2.0.0"></script>
 <script src="workout.js?v=2.0.0"></script>
 <script src="history.js?v=2.0.0"></script>
+<script src="analytics.js?v=2.0.0"></script>
 <script src="rest-timer.js?v=1.0.0"></script>
 <script src="rpg.js?v=1.0.0"></script>
 <script src="quests.js?v=1.0.0"></script>
