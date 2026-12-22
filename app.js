@@ -1,5 +1,5 @@
 
-// LifeOS Frontend Engine v1.1.0
+// LifeOS Frontend Engine v1.2.0
 
 const API_URL =
   "https://script.google.com/macros/s/AKfycbwHra5BxVYEumzKRi1Ljbp9xY1hheIyj7S2WOkmXmQIQI2QRDyi-qpWsn_OjUYJkamZ/exec";
@@ -7,23 +7,14 @@ const API_URL =
 const telegram = window.Telegram?.WebApp;
 
 const LifeOS = {
-
-  version: "1.1.0",
-
+  version: "1.2.0",
   user: null,
-
   profile: null,
-
   programs: [],
-
   exercises: [],
-
   activeWorkout: null,
-
   initialized: false,
-
   currentScreen: "home",
-
   navigation: []
 };
 
@@ -61,6 +52,14 @@ async function api(action, data = {}) {
 
   if (!result.ok) {
     throw new Error(result.message || "Ошибка сервера");
+  }
+
+  if (
+    action === "finishWorkout" &&
+    typeof invalidateAnalyticsCache === "function"
+  ) {
+
+    invalidateAnalyticsCache();
   }
 
   return result.data;
@@ -157,6 +156,14 @@ async function loadHistoryModule() {
   ]);
 }
 
+async function loadAnalyticsModule() {
+
+  await Promise.all([
+    loadAsset("analytics.css?v=1.0.0", "css"),
+    loadAsset("analytics.js?v=1.0.0", "js")
+  ]);
+}
+
 
 // АВТОРИЗАЦИЯ
 
@@ -227,6 +234,16 @@ function goBack() {
     ProgramModule.busy
   ) return;
 
+  if (
+    typeof AnalyticsModule !== "undefined" &&
+    ["analytics", "records"].includes(
+      LifeOS.currentScreen
+    )
+  ) {
+
+    AnalyticsModule.requestId++;
+  }
+
   let previous =
     LifeOS.navigation.pop() || "home";
 
@@ -289,16 +306,11 @@ function openModule(module) {
   }
 
   const names = {
-
     Finance: "Финансы",
-
     Goals: "Цели",
-
     Habits: "Привычки",
-
     Character: "Персонаж",
-
-    Analytics: "Аналитика"
+    Analytics: "Общая аналитика"
   };
 
   openPlaceholder(names[module] || module);
@@ -322,54 +334,65 @@ async function openTrainingSection(section) {
 
   if (openingModule) return;
 
-  const modules = [
+  const modules = {
 
-    "exercises",
+    exercises: {
+      load: loadExerciseModule,
+      open: () => openExercises()
+    },
 
-    "programs",
+    programs: {
+      load: loadProgramModule,
+      open: () => openPrograms()
+    },
 
-    "start",
+    start: {
+      load: loadWorkoutModule,
+      open: () => openWorkoutModule()
+    },
 
-    "history"
-  ];
+    history: {
+      load: loadHistoryModule,
+      open: () => openHistory()
+    },
 
-  if (modules.includes(section)) {
+    analytics: {
+      load: loadAnalyticsModule,
+      open: () => openAnalytics()
+    },
+
+    records: {
+      load: loadAnalyticsModule,
+      open: () => openRecords()
+    }
+  };
+
+  const module = modules[section];
+
+  if (module) {
 
     openingModule = true;
 
     try {
 
-      if (section === "exercises") {
+      await module.load();
 
-        await loadExerciseModule();
+      if (LifeOS.currentScreen === "training") {
 
-        if (LifeOS.currentScreen === "training") {
-          await openExercises();
+        const task = module.open();
+
+        // Аналитика загружается в фоне экрана,
+        // не блокируя повторную навигацию.
+
+        if (
+          section === "analytics" ||
+          section === "records"
+        ) {
+
+          openingModule = false;
         }
 
-      } else if (section === "programs") {
-
-        await loadProgramModule();
-
-        if (LifeOS.currentScreen === "training") {
-          await openPrograms();
-        }
-
-      } else if (section === "start") {
-
-        await loadWorkoutModule();
-
-        if (LifeOS.currentScreen === "training") {
-          await openWorkoutModule();
-        }
-
-      } else if (section === "history") {
-
-        await loadHistoryModule();
-
-        if (LifeOS.currentScreen === "training") {
-          await openHistory();
-        }
+        await task;
       }
 
     } catch (error) {
@@ -385,11 +408,6 @@ async function openTrainingSection(section) {
   }
 
   const names = {
-
-    analytics: "Аналитика",
-
-    records: "Личные рекорды",
-
     settings: "Настройки"
   };
 
@@ -437,17 +455,11 @@ function renderTrainingStats() {
   if (!stats) return;
 
   const fields = {
-
     "stat-workouts": stats.workouts,
-
     "stat-sets": stats.workingSets,
-
     "stat-volume": stats.volumeKg,
-
     "stat-reps": stats.totalReps,
-
     "stat-duration": stats.durationMin,
-
     "stat-rest": stats.averageRestSec
   };
 
@@ -465,7 +477,7 @@ async function refreshTrainingStats() {
     "refresh-stats"
   );
 
-  if (button.disabled) return;
+  if (!button || button.disabled) return;
 
   button.disabled = true;
 
