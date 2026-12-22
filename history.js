@@ -1,5 +1,5 @@
 
-// LifeOS — History Module v1.0
+// LifeOS — History Module v2.0
 
 const HistoryModule = {
 
@@ -695,22 +695,42 @@ function renderHistoryExercise(exercise) {
     "history-card"
   );
 
-  card.append(
-
-    historyElement(
-      "div",
-      "history-title",
-      exercise.name
-    ),
-
-    historyElement(
-      "div",
-      "history-exercise-volume",
-      "Тоннаж: " +
-        formatNumber(exercise.volumeKg) +
-        " кг"
-    )
+  const heading = historyElement("div", "history-exercise-heading");
+  Object.assign(heading.style, {display:"flex", alignItems:"center", gap:"12px"});
+  const cached = (Array.isArray(LifeOS.exercises) ? LifeOS.exercises : []).find(item => String(item.exercise_id) === String(exercise.exerciseId));
+  const item = {...cached, exercise_id: exercise.exerciseId, name: exercise.name};
+  let visual;
+  if (typeof exerciseVisual === "function") visual = exerciseVisual(item, 72);
+  else if (typeof createExerciseIcon === "function") visual = createExerciseIcon(item, 72);
+  else {
+    visual = historyElement("div", "exercise-icon", "🏋️");
+    Object.assign(visual.style, {width:"72px",height:"72px",flexShrink:"0",display:"grid",placeItems:"center",background:"#202020",borderRadius:"12px",fontSize:"28px"});
+  }
+  const info = historyElement("div", "history-exercise-info");
+  info.style.minWidth = "0";
+  const working = exercise.sets.filter(set => set.type === "working");
+  const warmup = exercise.sets.filter(set => set.type === "warmup");
+  const good = working.filter(set => set.techniqueOk === true || String(set.techniqueOk).toLowerCase() === "true").length;
+  info.append(
+    historyElement("div", "history-title", exercise.name),
+    historyElement("div", "history-exercise-volume", "Тоннаж: " + formatNumber(exercise.volumeKg) + " кг"),
+    historyElement("div", "history-meta", "Рабочие: " + working.length + " · Разминка: " + warmup.length)
   );
+  heading.append(visual, info);
+  card.appendChild(heading);
+  if (working.length) {
+    const quality = historyElement("div", "history-meta", "Хорошая техника: " + good + " / " + working.length);
+    card.appendChild(quality);
+    const bar = historyElement("div", "history-quality-bar");
+    Object.assign(bar.style, {display:"flex",gap:"3px",marginTop:"8px"});
+    working.forEach(set => {
+      const segment = historyElement("span", "");
+      const ok = set.techniqueOk === true || String(set.techniqueOk).toLowerCase() === "true";
+      Object.assign(segment.style,{flex:"1",height:"6px",borderRadius:"4px",background:ok?"#22c55e":"#fbbf24"});
+      bar.appendChild(segment);
+    });
+    card.appendChild(bar);
+  }
 
   if (exercise.loadBasis === "per_hand") {
 
@@ -760,6 +780,7 @@ function renderHistoryExercise(exercise) {
     const row = document.createElement("tr");
 
     const warmup = set.type === "warmup";
+    const techniqueOk = set.techniqueOk === true || String(set.techniqueOk).toLowerCase() === "true";
 
     if (warmup) {
       row.className = "history-warmup";
@@ -781,10 +802,10 @@ function renderHistoryExercise(exercise) {
     row.appendChild(
       historyElement(
         "td",
-        set.techniqueOk
+        techniqueOk
           ? "history-technique-good"
           : "history-technique-bad",
-        set.techniqueOk ? "✓" : "!"
+        techniqueOk ? "✓" : "!"
       )
     );
 
