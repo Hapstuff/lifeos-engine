@@ -1,5 +1,5 @@
 
-// LifeOS Training — Workout v1.0
+// LifeOS Training — Workout v2.0
 
 const WorkoutModule = {
   state: null,
@@ -24,6 +24,39 @@ function wElement(tag, className, text) {
 
   return element;
 }
+
+function wExerciseHeader(exercise, size = 72, title = null, subtitle = null) {
+  const name = exercise.exercise_name || exercise.name || exercise.exercise_id;
+  const group = typeof exerciseLabel === "function"
+    ? exerciseLabel(exercise.muscle_group || exercise.muscleGroup)
+    : (exercise.muscle_group || "");
+  const row = wElement("div", "workout-icon-row");
+  Object.assign(row.style, {display:"flex", alignItems:"center", gap:"12px", marginBottom:"8px"});
+  if (typeof createExerciseIcon === "function") {
+    row.appendChild(createExerciseIcon({...exercise, name, muscle_group:group}, size));
+  }
+  const info = wElement("div", "");
+  Object.assign(info.style, {flex:"1", minWidth:"0"});
+  info.appendChild(wElement("div", "workout-title", title || name));
+  if (subtitle || group) info.appendChild(wElement("div", "workout-meta", subtitle || group));
+  row.appendChild(info);
+  return row;
+}
+
+function wSetSegments(done, target) {
+  const row = wElement("div", "workout-set-segments");
+  Object.assign(row.style, {display:"flex", gap:"4px", marginTop:"12px"});
+  const count = Math.max(0, Math.min(20, Math.floor(Number(target) || 0)));
+  for (let i = 0; i < count; i++) {
+    const segment = wElement("span", "");
+    Object.assign(segment.style, {flex:"1", height:"6px", borderRadius:"4px", background:i < done ? "#22c55e" : "#475569"});
+    row.appendChild(segment);
+  }
+  row.setAttribute("aria-hidden", "true");
+  return row;
+}
+
+let workoutSummaryExercises = [];
 
 function wContent(id) {
   return document.getElementById(id);
@@ -248,14 +281,8 @@ async function selectWorkoutProgram(programId) {
       exercises.forEach(exercise => {
 
         card.appendChild(
-          wElement(
-            "div",
-            "workout-meta",
-            exercise.exercise_name + " · " +
-            exercise.target_sets + " × " +
-            exercise.rep_min + "–" +
-            exercise.rep_max
-          )
+          wExerciseHeader(exercise, 48, null,
+            exercise.target_sets + " × " + exercise.rep_min + "–" + exercise.rep_max)
         );
       });
 
@@ -475,19 +502,16 @@ function renderActiveWorkout() {
       card.classList.add("completed");
     }
 
+    if (done > 0 && done < target) card.style.borderColor = "#818cf8";
+
     const weight =
       exercise.tracking_type === "reps"
         ? "Свой вес"
         : exercise.target_weight_kg + " кг";
 
     card.append(
-      wElement(
-        "div",
-        "workout-title",
-        (done >= target ? "✓ " : "") +
-        (index + 1) + ". " +
-        exercise.exercise_name
-      ),
+      wExerciseHeader(exercise, 72,
+        (done >= target ? "✓ " : "") + (index + 1) + ". " + exercise.exercise_name),
 
       wElement(
         "div",
@@ -500,10 +524,10 @@ function renderActiveWorkout() {
       wElement(
         "div",
         "workout-meta",
-        "Выполнено: " + done + " / " + target
+        (done >= target ? "Выполнено" : done > 0 ? "В процессе" : "Ожидает") + ": " + done + " / " + target
       ),
 
-      wProgress(done, target),
+      wSetSegments(done, target),
 
       wButton(
         done >= target
@@ -660,7 +684,9 @@ function renderWorkoutExercise(planExerciseId) {
 
   const plan = wElement("div", "workout-card");
 
+  const illustration = wExerciseHeader(exercise, 112);
   plan.append(
+    illustration,
     wElement("div", "workout-title", "План"),
 
     wElement(
@@ -972,6 +998,11 @@ async function completeWorkout() {
       notes: ""
     });
 
+    workoutSummaryExercises = WorkoutModule.state.exercises.map(exercise => ({
+      ...exercise,
+      completedSets: wWorkingSets(exercise.plan_exercise_id).length
+    })).filter(exercise => exercise.completedSets > 0);
+
     LifeOS.activeWorkout = null;
 
     WorkoutModule.state = null;
@@ -1055,6 +1086,18 @@ function renderWorkoutSummary(result) {
   });
 
   content.appendChild(grid);
+
+  if (workoutSummaryExercises.length) {
+    const list = wElement("div", "workout-card");
+    list.appendChild(wElement("div", "workout-title", "Выполненные упражнения"));
+    workoutSummaryExercises.forEach(exercise => {
+      const row = wExerciseHeader(exercise, 56, null,
+        "Рабочие подходы: " + exercise.completedSets + " / " + exercise.target_sets);
+      row.style.marginTop = "12px";
+      list.appendChild(row);
+    });
+    content.appendChild(list);
+  }
 
   content.appendChild(
     wButton(
