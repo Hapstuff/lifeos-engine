@@ -1,0 +1,208 @@
+
+/* LifeOS — Training History v1.0 */
+
+.history-filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+.history-filter {
+  padding: 12px 4px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.history-filter.active {
+  background: #4f46e5;
+  border-color: #818cf8;
+  color: #ffffff;
+}
+
+.history-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.history-stat {
+  padding: 18px 8px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  text-align: center;
+}
+
+.history-stat-value {
+  color: #a5b4fc;
+  font-size: 22px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.history-stat-label {
+  color: #94a3b8;
+  font-size: 11px;
+  margin-top: 6px;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.history-month {
+  color: #94a3b8;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin: 12px 0 2px;
+}
+
+.history-card {
+  width: 100%;
+  min-width: 0;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 16px;
+  padding: 16px;
+  text-align: left;
+  color: #f8fafc;
+}
+
+button.history-card:active {
+  background: #334155;
+}
+
+.history-date {
+  color: #94a3b8;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.history-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.history-title {
+  font-size: 17px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.history-arrow {
+  color: #94a3b8;
+  font-size: 24px;
+}
+
+.history-meta {
+  color: #94a3b8;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+
+.history-card-stats {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-top: 1px solid #334155;
+  padding-top: 12px;
+  margin-top: 12px;
+  color: #cbd5e1;
+  font-size: 11px;
+}
+
+.history-message {
+  text-align: center;
+  color: #94a3b8;
+  padding: 30px 12px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.history-error {
+  color: #f87171;
+}
+
+.history-more {
+  width: 100%;
+  background: #1e293b;
+  border: 1px solid #475569;
+  color: #c7d2fe;
+  padding: 14px;
+  border-radius: 12px;
+  margin-top: 16px;
+  font-weight: 600;
+}
+
+.history-details {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.history-table-wrap {
+  overflow-x: auto;
+  margin-top: 14px;
+}
+
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  text-align: center;
+}
+
+.history-table th {
+  font-size: 10px;
+  color: #94a3b8;
+  font-weight: 500;
+  padding: 10px 5px;
+  white-space: nowrap;
+}
+
+.history-table td {
+  padding: 12px 5px;
+  border-top: 1px solid #334155;
+  white-space: nowrap;
+}
+
+.history-warmup {
+  color: #94a3b8;
+}
+
+.history-technique-good {
+  color: #4ade80;
+}
+
+.history-technique-bad {
+  color: #fbbf24;
+}
+
+.history-notes {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #cbd5e1;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 12px;
+}
+
+.history-exercise-volume {
+  color: #a5b4fc;
+  font-size: 12px;
+  margin-top: 8px;
+}
