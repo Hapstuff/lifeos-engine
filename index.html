@@ -1,27 +1,28 @@
 
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
 
   <meta charset="UTF-8">
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <meta name="theme-color" content="#0f172a">
 
   <title>LifeOS</title>
 
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
-  <style>
+  <link
+    rel="stylesheet"
+    href="rest-timer.css?v=1.0.0"
+  >
 
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --border: #334155;
-      --accent: #818cf8;
-      --primary: #4f46e5;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-    }
+  <style>
 
     * {
       box-sizing: border-box;
@@ -29,23 +30,52 @@
 
     body {
       margin: 0;
-      padding: 20px;
-      padding-bottom: 40px;
-      background: var(--bg);
-      color: var(--text);
-      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font-family: inherit;
     }
 
     button {
-      font: inherit;
-      color: inherit;
       cursor: pointer;
+      color: inherit;
       -webkit-tap-highlight-color: transparent;
     }
 
+    button:disabled {
+      cursor: default;
+      opacity: 0.5;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
     .container {
+      width: 100%;
       max-width: 700px;
       margin: 0 auto;
+      padding: 20px;
+      padding-bottom: 90px;
+    }
+
+    body:has(.rest-timer-panel:not([hidden]))
+      .container {
+      padding-bottom: 410px;
+    }
+
+    body:has(.rest-timer-panel.collapsed:not([hidden]))
+      .container {
+      padding-bottom: 110px;
     }
 
     .screen {
@@ -57,7 +87,7 @@
     }
 
     .header {
-      margin-bottom: 24px;
+      margin: 12px 0 25px;
     }
 
     .logo {
@@ -67,99 +97,109 @@
     }
 
     .subtitle {
-      font-size: 11px;
+      font-size: 10px;
       letter-spacing: 2px;
-      color: var(--muted);
+      color: #94a3b8;
       margin-top: 6px;
     }
 
     .profile {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
       padding: 20px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 18px;
       margin-bottom: 24px;
     }
 
-    #username {
-      font-size: 21px;
-      font-weight: 600;
+    .username {
+      font-size: 20px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
     }
 
-    #app-status {
+    .status {
+      color: #94a3b8;
       font-size: 12px;
-      color: var(--muted);
       margin-top: 8px;
     }
 
     .level-row {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       margin-top: 22px;
-      font-size: 13px;
+      font-size: 12px;
+      color: #a5b4fc;
     }
 
-    .muted {
-      color: var(--muted);
-    }
-
-    .progress {
+    .xp-track {
       height: 7px;
-      background: var(--border);
+      background: #334155;
       border-radius: 10px;
       margin-top: 10px;
       overflow: hidden;
     }
 
-    .progress-fill {
+    .xp-fill {
       height: 100%;
       width: 0%;
-      background: var(--accent);
+      background: #818cf8;
+      border-radius: 10px;
     }
 
-    .section-title {
+    .section-label {
+      color: #94a3b8;
       font-size: 11px;
-      color: var(--muted);
-      letter-spacing: 2px;
-      margin: 26px 0 14px;
+      letter-spacing: 1.5px;
+      margin: 24px 0 12px;
+      text-transform: uppercase;
     }
 
-    .modules {
+    .modules,
+    .training-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns:
+        repeat(2, minmax(0, 1fr));
       gap: 12px;
     }
 
-    .module {
-      background: var(--card);
-      border: 1px solid var(--border);
+    .module,
+    .training-tile {
+      min-width: 0;
+      min-height: 110px;
+      background: #1e293b;
+      border: 1px solid #334155;
       border-radius: 16px;
-      padding: 18px;
-      min-height: 125px;
+      padding: 16px;
       text-align: left;
-      transition: 0.15s;
     }
 
-    .module:active {
-      transform: scale(0.97);
-      background: var(--border);
+    .module:active,
+    .training-tile:active {
+      background: #334155;
     }
 
-    .module-icon {
-      font-size: 28px;
-      margin-bottom: 14px;
+    .module-icon,
+    .tile-icon {
+      display: block;
+      font-size: 26px;
+      margin-bottom: 12px;
     }
 
-    .module-name {
+    .module-name,
+    .tile-title {
+      display: block;
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 700;
     }
 
-    .module-description {
+    .module-description,
+    .tile-description {
+      display: block;
+      color: #94a3b8;
       font-size: 11px;
-      color: var(--muted);
-      margin-top: 7px;
-      line-height: 1.4;
+      margin-top: 6px;
+      line-height: 1.5;
     }
 
     .page-header {
@@ -167,108 +207,153 @@
       align-items: center;
       gap: 14px;
       margin-bottom: 24px;
+      min-width: 0;
     }
 
     .back-button {
       width: 42px;
       height: 42px;
-      background: var(--card);
-      border: 1px solid var(--border);
+      flex-shrink: 0;
+      border: 1px solid #334155;
       border-radius: 12px;
-      font-size: 22px;
+      background: #1e293b;
+      font-size: 28px;
+      line-height: 1;
     }
 
     .page-title {
       font-size: 24px;
       font-weight: 700;
+      overflow-wrap: anywhere;
     }
 
-    .start-button {
+    .page-subtitle {
+      color: #94a3b8;
+      font-size: 11px;
+      letter-spacing: 1px;
+      margin-top: 5px;
+    }
+
+    .start-workout {
       width: 100%;
-      padding: 22px;
-      border: none;
+      padding: 24px;
+      border: 1px solid #818cf8;
       border-radius: 18px;
       background: linear-gradient(
-        135deg, #4f46e5, #7c3aed
+        135deg,
+        #4f46e5,
+        #3730a3
       );
       text-align: left;
-      display: flex;
-      align-items: center;
-      gap: 16px;
+      color: #ffffff;
     }
 
     .start-icon {
-      font-size: 32px;
+      display: block;
+      font-size: 30px;
+      margin-bottom: 16px;
     }
 
     .start-title {
-      font-size: 19px;
+      display: block;
+      font-size: 21px;
       font-weight: 700;
     }
 
     .start-description {
+      display: block;
       font-size: 12px;
-      color: #ddd6fe;
-      margin-top: 6px;
+      color: #c7d2fe;
+      margin-top: 8px;
+      line-height: 1.5;
     }
 
-    .stats {
+    .stats-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
+      grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+      gap: 10px;
     }
 
     .stat-card {
-      background: var(--card);
-      border: 1px solid var(--border);
+      background: #1e293b;
+      border: 1px solid #334155;
       border-radius: 14px;
-      padding: 16px 6px;
+      padding: 18px 10px;
       text-align: center;
     }
 
     .stat-value {
-      color: #a5b4fc;
-      font-size: 20px;
+      font-size: 25px;
       font-weight: 700;
+      color: #a5b4fc;
       overflow-wrap: anywhere;
     }
 
     .stat-label {
-      font-size: 10px;
-      color: var(--muted);
-      margin-top: 7px;
+      color: #94a3b8;
+      font-size: 11px;
+      margin-top: 8px;
     }
 
     .refresh-button {
       width: 100%;
-      padding: 12px;
-      margin-top: 14px;
-      background: transparent;
-      border: 1px solid var(--border);
+      padding: 14px;
+      background: #1e293b;
+      border: 1px solid #475569;
       border-radius: 12px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .refresh-button:disabled {
-      opacity: 0.5;
-    }
-
-    .footer {
-      text-align: center;
-      color: #64748b;
-      font-size: 11px;
-      margin-top: 28px;
+      color: #c7d2fe;
+      margin-top: 14px;
+      font-size: 13px;
     }
 
     .placeholder {
-      padding: 30px 20px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
+      padding: 45px 20px;
       text-align: center;
-      color: var(--muted);
-      line-height: 1.6;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 18px;
+    }
+
+    .placeholder-icon {
+      font-size: 42px;
+      margin-bottom: 20px;
+    }
+
+    .placeholder-title {
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .placeholder-text {
+      color: #94a3b8;
+      font-size: 13px;
+      line-height: 1.7;
+      margin-top: 12px;
+    }
+
+    .footer {
+      margin-top: 30px;
+      text-align: center;
+      color: #64748b;
+      font-size: 11px;
+    }
+
+    @media (max-width: 360px) {
+
+      .container {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+
+      .module,
+      .training-tile {
+        padding: 12px;
+      }
+
+      .page-title {
+        font-size: 20px;
+      }
     }
 
   </style>
@@ -278,6 +363,7 @@
 <body>
 
 <main class="container">
+
 
   <!-- ГЛАВНЫЙ ЭКРАН -->
 
@@ -295,90 +381,143 @@
 
     <div class="profile">
 
-      <div id="username">
+      <div class="username" id="username">
         Загрузка профиля...
       </div>
 
-      <div id="app-status">
+      <div class="status" id="app-status">
         Подключение к серверу...
       </div>
 
       <div class="level-row">
+
         <span>Уровень 1</span>
-        <span class="muted">0 / 100 XP</span>
+
+        <span>0 / 100 XP</span>
+
       </div>
 
-      <div class="progress">
-        <div class="progress-fill"></div>
+      <div class="xp-track">
+
+        <div class="xp-fill"></div>
+
       </div>
 
     </div>
 
-    <div class="section-title">
-      МОДУЛИ СИСТЕМЫ
+    <div class="section-label">
+      Модули LifeOS
     </div>
 
     <div class="modules">
 
-      <button class="module"
-              onclick="openModule('Training')">
-        <div class="module-icon">🏋️</div>
-        <div class="module-name">Тренировки</div>
-        <div class="module-description">
-          Программы и прогресс
-        </div>
+      <button
+        class="module"
+        onclick="openModule('Training')"
+      >
+
+        <span class="module-icon">🏋️</span>
+
+        <span class="module-name">
+          Training
+        </span>
+
+        <span class="module-description">
+          Тренировки и прогресс
+        </span>
+
       </button>
 
-      <button class="module"
-              onclick="openModule('Finance')">
-        <div class="module-icon">💰</div>
-        <div class="module-name">Финансы</div>
-        <div class="module-description">
+      <button
+        class="module"
+        onclick="openModule('Finance')"
+      >
+
+        <span class="module-icon">💳</span>
+
+        <span class="module-name">
+          Finance
+        </span>
+
+        <span class="module-description">
           Доходы и расходы
-        </div>
+        </span>
+
       </button>
 
-      <button class="module"
-              onclick="openModule('Goals')">
-        <div class="module-icon">🎯</div>
-        <div class="module-name">Цели</div>
-        <div class="module-description">
-          Задачи и достижения
-        </div>
+      <button
+        class="module"
+        onclick="openModule('Goals')"
+      >
+
+        <span class="module-icon">🎯</span>
+
+        <span class="module-name">
+          Goals
+        </span>
+
+        <span class="module-description">
+          Цели и задачи
+        </span>
+
       </button>
 
-      <button class="module"
-              onclick="openModule('Habits')">
-        <div class="module-icon">📅</div>
-        <div class="module-name">Привычки</div>
-        <div class="module-description">
-          Ежедневные действия
-        </div>
+      <button
+        class="module"
+        onclick="openModule('Habits')"
+      >
+
+        <span class="module-icon">📅</span>
+
+        <span class="module-name">
+          Habits
+        </span>
+
+        <span class="module-description">
+          Привычки и дисциплина
+        </span>
+
       </button>
 
-      <button class="module"
-              onclick="openModule('Character')">
-        <div class="module-icon">⚔️</div>
-        <div class="module-name">Персонаж</div>
-        <div class="module-description">
-          Навыки, уровни и опыт
-        </div>
+      <button
+        class="module"
+        onclick="openModule('Character')"
+      >
+
+        <span class="module-icon">⚔️</span>
+
+        <span class="module-name">
+          Character
+        </span>
+
+        <span class="module-description">
+          Уровень и достижения
+        </span>
+
       </button>
 
-      <button class="module"
-              onclick="openModule('Analytics')">
-        <div class="module-icon">📊</div>
-        <div class="module-name">Аналитика</div>
-        <div class="module-description">
-          Статистика и результаты
-        </div>
+      <button
+        class="module"
+        onclick="openModule('Analytics')"
+      >
+
+        <span class="module-icon">📊</span>
+
+        <span class="module-name">
+          Analytics
+        </span>
+
+        <span class="module-description">
+          Общая статистика
+        </span>
+
       </button>
 
     </div>
 
-    <div class="footer">
-      LifeOS Engine • v0.6.0
-    </div>
+    <footer class="footer">
+      LifeOS Engine
+    </footer>
 
   </section>
 
@@ -389,172 +528,296 @@
 
     <header class="page-header">
 
-      <button class="back-button"
-              onclick="goBack()">‹</button>
+      <button
+        class="back-button"
+        onclick="goBack()"
+        aria-label="Назад"
+      >‹</button>
 
       <div>
-        <div class="page-title">Training</div>
-        <div class="subtitle">
-          ТРЕНИРОВОЧНЫЙ ЦЕНТР
+
+        <div class="page-title">
+          Training
         </div>
+
+        <div class="page-subtitle">
+          LIFEOS TRAINING CENTER
+        </div>
+
       </div>
 
     </header>
 
-    <button class="start-button"
-            onclick="openTrainingSection('start')">
+    <button
+      class="start-workout"
+      onclick="openTrainingSection('start')"
+    >
 
-      <div class="start-icon">▶</div>
+      <span class="start-icon">▶</span>
 
-      <div>
-        <div class="start-title">
-          Начать тренировку
-        </div>
-        <div class="start-description">
-          Время становиться сильнее
-        </div>
-      </div>
+      <span class="start-title">
+        Начать тренировку
+      </span>
+
+      <span class="start-description">
+        Выбрать программу или продолжить
+        активную тренировку
+      </span>
 
     </button>
 
-    <div class="section-title">
-      УПРАВЛЕНИЕ ТРЕНИРОВКАМИ
+    <div class="section-label">
+      Управление тренировками
     </div>
 
-    <div class="modules">
+    <div class="training-grid">
 
-      <button class="module"
-              onclick="openTrainingSection('programs')">
-        <div class="module-icon">📋</div>
-        <div class="module-name">Мои программы</div>
-        <div class="module-description">
-          План тренировок
-        </div>
+      <button
+        class="training-tile"
+        onclick="openTrainingSection('programs')"
+      >
+
+        <span class="tile-icon">📋</span>
+
+        <span class="tile-title">
+          Мои программы
+        </span>
+
+        <span class="tile-description">
+          Конструктор тренировок
+        </span>
+
       </button>
 
-      <button class="module"
-              onclick="openTrainingSection('exercises')">
-        <div class="module-icon">🏋️</div>
-        <div class="module-name">Упражнения</div>
-        <div class="module-description">
+      <button
+        class="training-tile"
+        onclick="openTrainingSection('exercises')"
+      >
+
+        <span class="tile-icon">🏋️</span>
+
+        <span class="tile-title">
+          Упражнения
+        </span>
+
+        <span class="tile-description">
           Справочник упражнений
-        </div>
+        </span>
+
       </button>
 
-      <button class="module"
-              onclick="openTrainingSection('history')">
-        <div class="module-icon">📖</div>
-        <div class="module-name">История</div>
-        <div class="module-description">
+      <button
+        class="training-tile"
+        onclick="openTrainingSection('history')"
+      >
+
+        <span class="tile-icon">📅</span>
+
+        <span class="tile-title">
+          История
+        </span>
+
+        <span class="tile-description">
           Прошлые тренировки
-        </div>
+        </span>
+
       </button>
 
-      <button class="module"
-              onclick="openTrainingSection('analytics')">
-        <div class="module-icon">📈</div>
-        <div class="module-name">Аналитика</div>
-        <div class="module-description">
-          Динамика прогресса
-        </div>
+      <button
+        class="training-tile"
+        onclick="openTrainingSection('analytics')"
+      >
+
+        <span class="tile-icon">📈</span>
+
+        <span class="tile-title">
+          Аналитика
+        </span>
+
+        <span class="tile-description">
+          Динамика результатов
+        </span>
+
       </button>
 
-      <button class="module"
-              onclick="openTrainingSection('records')">
-        <div class="module-icon">🏆</div>
-        <div class="module-name">Рекорды</div>
-        <div class="module-description">
+      <button
+        class="training-tile"
+        onclick="openTrainingSection('records')"
+      >
+
+        <span class="tile-icon">🏆</span>
+
+        <span class="tile-title">
+          Рекорды
+        </span>
+
+        <span class="tile-description">
           Личные достижения
-        </div>
+        </span>
+
       </button>
 
-      <button class="module"
-              onclick="openTrainingSection('settings')">
-        <div class="module-icon">⚙️</div>
-        <div class="module-name">Настройки</div>
-        <div class="module-description">
+      <button
+        class="training-tile"
+        onclick="openTrainingSection('settings')"
+      >
+
+        <span class="tile-icon">⚙️</span>
+
+        <span class="tile-title">
+          Настройки
+        </span>
+
+        <span class="tile-description">
           Параметры тренировок
-        </div>
+        </span>
+
       </button>
 
     </div>
 
-    <div class="section-title">
-      СТАТИСТИКА ЗА 7 ДНЕЙ
+    <div class="section-label">
+      Статистика за 7 дней
     </div>
 
-    <div class="stats">
+    <div class="stats-grid">
 
       <div class="stat-card">
-        <div class="stat-value" id="stat-workouts">—</div>
-        <div class="stat-label">Тренировок</div>
+
+        <div class="stat-value" id="stat-workouts">
+          0
+        </div>
+
+        <div class="stat-label">
+          Тренировок
+        </div>
+
       </div>
 
       <div class="stat-card">
-        <div class="stat-value" id="stat-sets">—</div>
-        <div class="stat-label">Подходов</div>
+
+        <div class="stat-value" id="stat-sets">
+          0
+        </div>
+
+        <div class="stat-label">
+          Рабочих подходов
+        </div>
+
       </div>
 
       <div class="stat-card">
-        <div class="stat-value" id="stat-volume">—</div>
-        <div class="stat-label">Тоннаж, кг</div>
+
+        <div class="stat-value" id="stat-volume">
+          0
+        </div>
+
+        <div class="stat-label">
+          Тоннаж, кг
+        </div>
+
       </div>
 
       <div class="stat-card">
-        <div class="stat-value" id="stat-reps">—</div>
-        <div class="stat-label">Повторений</div>
+
+        <div class="stat-value" id="stat-reps">
+          0
+        </div>
+
+        <div class="stat-label">
+          Повторений
+        </div>
+
       </div>
 
       <div class="stat-card">
-        <div class="stat-value" id="stat-duration">—</div>
-        <div class="stat-label">Время, мин</div>
+
+        <div class="stat-value" id="stat-duration">
+          0
+        </div>
+
+        <div class="stat-label">
+          Время тренировок, мин
+        </div>
+
       </div>
 
       <div class="stat-card">
-        <div class="stat-value" id="stat-rest">—</div>
-        <div class="stat-label">Средний отдых, сек</div>
+
+        <div class="stat-value" id="stat-rest">
+          0
+        </div>
+
+        <div class="stat-label">
+          Средний отдых, сек
+        </div>
+
       </div>
 
     </div>
 
-    <button class="refresh-button"
-            id="refresh-stats"
-            onclick="refreshTrainingStats()">
+    <button
+      class="refresh-button"
+      id="refresh-stats"
+      onclick="refreshTrainingStats()"
+    >
       ↻ Обновить статистику
     </button>
 
-    <div class="footer">
-      LifeOS Training • v0.1.0
-    </div>
+    <footer class="footer">
+      LifeOS Training
+    </footer>
 
   </section>
 
 
-  <!-- БУДУЩИЕ РАЗДЕЛЫ -->
+  <!-- МОДУЛИ В РАЗРАБОТКЕ -->
 
   <section id="screen-section" class="screen">
 
     <header class="page-header">
 
-      <button class="back-button"
-              onclick="goBack()">‹</button>
+      <button
+        class="back-button"
+        onclick="goBack()"
+        aria-label="Назад"
+      >‹</button>
 
       <div class="page-title" id="section-name">
-        Раздел
+        LifeOS
       </div>
 
     </header>
 
     <div class="placeholder">
-      <div style="font-size: 36px">🚧</div>
-      <p>Раздел находится в разработке</p>
+
+      <div class="placeholder-icon">🚧</div>
+
+      <div class="placeholder-title">
+        Модуль в разработке
+      </div>
+
+      <div class="placeholder-text">
+        Этот раздел будет подключён
+        на следующих этапах развития LifeOS.
+      </div>
+
     </div>
 
   </section>
 
 </main>
 
-<script src="app.js?v=0.6.0"></script>
+
+<!-- ПОДКЛЮЧЕНИЕ ДВИЖКА -->
+
+<script src="app.js?v=0.9.0"></script>
+
+
+<!-- ПОДКЛЮЧЕНИЕ ТАЙМЕРА -->
+
+<script src="rest-timer.js?v=1.0.0"></script>
 
 </body>
+
 </html>
