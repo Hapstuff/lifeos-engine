@@ -1,5 +1,5 @@
 
-// LifeOS Frontend Engine v1.2.0
+// LifeOS Frontend Engine v1.3.0
 
 const API_URL =
   "https://script.google.com/macros/s/AKfycbwHra5BxVYEumzKRi1Ljbp9xY1hheIyj7S2WOkmXmQIQI2QRDyi-qpWsn_OjUYJkamZ/exec";
@@ -7,7 +7,7 @@ const API_URL =
 const telegram = window.Telegram?.WebApp;
 
 const LifeOS = {
-  version: "1.2.0",
+  version: "1.3.0",
   user: null,
   profile: null,
   programs: [],
@@ -28,19 +28,15 @@ async function api(action, data = {}) {
   }
 
   const response = await fetch(API_URL, {
-
     method: "POST",
-
     headers: {
       "Content-Type": "text/plain;charset=UTF-8"
     },
-
     body: JSON.stringify({
       action,
       initData: telegram.initData,
       data
     }),
-
     redirect: "follow"
   });
 
@@ -54,12 +50,17 @@ async function api(action, data = {}) {
     throw new Error(result.message || "Ошибка сервера");
   }
 
-  if (
-    action === "finishWorkout" &&
-    typeof invalidateAnalyticsCache === "function"
-  ) {
+  if (action === "finishWorkout") {
 
-    invalidateAnalyticsCache();
+    if (typeof invalidateAnalyticsCache === "function") {
+      invalidateAnalyticsCache();
+    }
+
+    if (typeof RPG !== "undefined") {
+      RPG.profile = null;
+    }
+
+    setTimeout(() => refreshCharacterHome(), 500);
   }
 
   return result.data;
@@ -83,21 +84,16 @@ function loadAsset(url, type) {
     );
 
     if (type === "css") {
-
       element.rel = "stylesheet";
       element.href = url;
-
     } else {
-
       element.src = url;
     }
 
     element.onload = resolve;
 
     element.onerror = () => {
-
       element.remove();
-
       reject(
         new Error("Не удалось загрузить " + url)
       );
@@ -106,9 +102,7 @@ function loadAsset(url, type) {
     document.head.appendChild(element);
 
   }).catch(error => {
-
     moduleAssets.delete(url);
-
     throw error;
   });
 
@@ -165,6 +159,57 @@ async function loadAnalyticsModule() {
 }
 
 
+// RPG
+
+let characterHomeRequest = 0;
+
+async function refreshCharacterHome() {
+
+  if (
+    !LifeOS.initialized ||
+    typeof RPG === "undefined"
+  ) return;
+
+  if (RPG.loading) return;
+
+  const requestId = ++characterHomeRequest;
+
+  try {
+
+    const workouts = await rpgLoadHistory();
+
+    if (requestId !== characterHomeRequest) {
+      return;
+    }
+
+    if (RPG.loading) return;
+
+    RPG.profile = rpgCalculate(workouts);
+
+    updateRPGHome();
+
+    if (LifeOS.currentScreen === "character") {
+      renderRPGProfile();
+    }
+
+  } catch (error) {
+
+    console.error(
+      "RPG profile refresh:",
+      error.message
+    );
+
+    const xp = document.querySelector(
+      "#screen-home .level-row .muted"
+    );
+
+    if (xp && !RPG.profile) {
+      xp.textContent = "XP недоступен";
+    }
+  }
+}
+
+
 // АВТОРИЗАЦИЯ
 
 async function authenticate() {
@@ -201,7 +246,6 @@ function showScreen(screenName, saveHistory = true) {
     saveHistory &&
     LifeOS.currentScreen !== screenName
   ) {
-
     LifeOS.navigation.push(
       LifeOS.currentScreen
     );
@@ -209,7 +253,6 @@ function showScreen(screenName, saveHistory = true) {
 
   document.querySelectorAll(".screen")
     .forEach(screen => {
-
       screen.classList.remove("active");
     });
 
@@ -230,17 +273,11 @@ function goBack() {
   ) return;
 
   if (
-    typeof ProgramModule !== "undefined" &&
-    ProgramModule.busy
-  ) return;
-
-  if (
     typeof AnalyticsModule !== "undefined" &&
     ["analytics", "records"].includes(
       LifeOS.currentScreen
     )
   ) {
-
     AnalyticsModule.requestId++;
   }
 
@@ -251,9 +288,7 @@ function goBack() {
     previous === "workout-select" &&
     LifeOS.activeWorkout
   ) {
-
     previous = "training";
-
     LifeOS.navigation = ["home"];
   }
 
@@ -265,11 +300,8 @@ function updateBackButton() {
   if (!telegram?.BackButton) return;
 
   if (LifeOS.currentScreen === "home") {
-
     telegram.BackButton.hide();
-
   } else {
-
     telegram.BackButton.show();
   }
 }
@@ -277,10 +309,8 @@ function updateBackButton() {
 function hapticFeedback() {
 
   try {
-
     telegram?.HapticFeedback
       ?.impactOccurred("light");
-
   } catch (error) {}
 }
 
@@ -290,18 +320,22 @@ function hapticFeedback() {
 function openModule(module) {
 
   if (!LifeOS.initialized) {
-
     alert("Дождись подключения к серверу");
-
     return;
   }
 
   hapticFeedback();
 
   if (module === "Training") {
-
     openTraining();
+    return;
+  }
 
+  if (
+    module === "Character" &&
+    typeof openCharacter === "function"
+  ) {
+    openCharacter();
     return;
   }
 
@@ -381,15 +415,18 @@ async function openTrainingSection(section) {
 
         const task = module.open();
 
-        // Аналитика загружается в фоне экрана,
-        // не блокируя повторную навигацию.
-
         if (
           section === "analytics" ||
           section === "records"
         ) {
 
           openingModule = false;
+
+          Promise.resolve(task).catch(error => {
+            console.error(error.message);
+          });
+
+          return;
         }
 
         await task;
@@ -465,7 +502,6 @@ function renderTrainingStats() {
 
   Object.entries(fields).forEach(
     ([id, value]) => {
-
       setText(id, formatNumber(value));
     }
   );
@@ -504,11 +540,8 @@ async function refreshTrainingStats() {
   } finally {
 
     setTimeout(() => {
-
       button.textContent = "↻ Обновить статистику";
-
       button.disabled = false;
-
     }, 1500);
   }
 }
@@ -581,9 +614,7 @@ async function initializeLifeOS() {
     telegram.expand();
 
     if (telegram.BackButton) {
-
       telegram.BackButton.onClick(goBack);
-
       telegram.BackButton.hide();
     }
 
@@ -604,9 +635,24 @@ async function initializeLifeOS() {
     );
 
     if (footer) {
-
       footer.textContent =
         "LifeOS Engine • v" + LifeOS.version;
+    }
+
+    // Загрузка опыта персонажа.
+
+    refreshCharacterHome();
+
+    // Восстановление активного таймера.
+
+    if (typeof restoreRestTimer === "function") {
+
+      restoreRestTimer().catch(error => {
+        console.error(
+          "Rest timer:",
+          error.message
+        );
+      });
     }
 
   } catch (error) {
