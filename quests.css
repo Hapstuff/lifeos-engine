@@ -1,0 +1,136 @@
+
+/* LifeOS Quest Engine v1.0 */
+
+.quest-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.quest-stat {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 16px;
+  padding: 18px 12px;
+}
+
+.quest-stat-value {
+  color: #a5b4fc;
+  font-size: 24px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.quest-section-title {
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  margin: 24px 0 14px;
+}
+
+.quest-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.quest-card.completed {
+  border-color: #166534;
+}
+
+.quest-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.quest-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #312e81;
+  font-size: 24px;
+}
+
+.quest-description {
+  flex: 1;
+  min-width: 0;
+}
+
+.quest-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #f8fafc;
+  overflow-wrap: anywhere;
+}
+
+.quest-meta {
+  color: #94a3b8;
+  font-size: 11px;
+  line-height: 1.6;
+  margin-top: 5px;
+}
+
+.quest-reward {
+  color: #fbbf24;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.quest-progress {
+  height: 7px;
+  background: #334155;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 16px;
+}
+
+.quest-progress-fill {
+  height: 100%;
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg, #4f46e5, #a78bfa
+  );
+  transition: width .3s ease;
+}
+
+.quest-card.completed .quest-progress-fill {
+  background: #22c55e;
+}
+
+.quest-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.quest-success {
+  color: #4ade80;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.quest-refresh {
+  width: 100%;
+  padding: 14px;
+  background: #1e293b;
+  color: #c7d2fe;
+  border: 1px solid #475569;
+  border-radius: 12px;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+
+#quest-content {
+  overflow-wrap: anywhere;
+}
