@@ -1,6 +1,6 @@
 
 // ========================================
-// LifeOS Training — Exercises v1.0
+// LifeOS Training — Exercises v2.0
 // ========================================
 
 const ExerciseModule = {
@@ -437,11 +437,7 @@ function renderExercises() {
       "exercise-card-header"
     );
 
-    const icon = createExerciseElement(
-      "div",
-      "exercise-icon",
-      "🏋️"
-    );
+    const icon = exerciseVisual(item, 72);
 
     const info = createExerciseElement(
       "div",
@@ -511,6 +507,13 @@ function openExerciseDetails(exerciseId) {
   );
 
   content.replaceChildren();
+
+  const visual = exerciseVisual(item, 240);
+  visual.style.margin = "0 auto 16px";
+  visual.style.maxWidth = "100%";
+  visual.style.height = "auto";
+  visual.style.aspectRatio = "1 / 1";
+  content.appendChild(visual);
 
   const rest = item.default_rest_sec;
 
@@ -592,4 +595,21 @@ function resetExerciseFilters() {
 
   renderExercises();
 
+}
+// Shared illustration adapter with safe fallback.
+function exerciseVisual(item, size) {
+  if (typeof createExerciseIcon === "function") {
+    return createExerciseIcon({
+      ...item,
+      muscle_group: exerciseLabel(item.muscle_group)
+    }, size);
+  }
+  const icon = createExerciseElement("div", "exercise-icon", "\uD83C\uDFCB\uFE0F");
+  Object.assign(icon.style, {
+    width: size + "px", height: size + "px",
+    flexShrink: "0", display: "flex", alignItems: "center",
+    justifyContent: "center", borderRadius: "12px",
+    background: "#202020", fontSize: size * 0.4 + "px"
+  });
+  return icon;
 }
