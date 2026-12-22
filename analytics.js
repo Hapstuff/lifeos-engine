@@ -1,5 +1,5 @@
 
-// LifeOS — Analytics Module v1.0
+// LifeOS — Analytics Module v2.0
 
 const AnalyticsModule = {
   days: 30,
@@ -966,6 +966,8 @@ function renderAnalyticsExerciseProgress() {
     const points = result.points;
 
     chartContent.replaceChildren();
+    const item = AnalyticsModule.exercises.find(e => String(e.exercise_id) === String(select.value));
+    if (item) chartContent.appendChild(analyticsExerciseHeader(item));
 
     if (points.length) {
 
@@ -1164,6 +1166,7 @@ function calculateAnalyticsRecords(data) {
           name: exercise.name,
           loadBasis: exercise.loadBasis,
           trackingType: item?.tracking_type,
+          muscleGroup: item?.muscle_group,
           maxWeight: null,
           maxReps: null,
           max1RM: null
@@ -1302,6 +1305,18 @@ async function openRecords(force = false) {
   }
 }
 
+function analyticsExerciseHeader(item, size = 72) {
+  const row = analyticsElement("div", "analytics-exercise-header");
+  const group = AnalyticsMuscles[item.muscleGroup || item.muscle_group] || item.muscleGroup || item.muscle_group || "";
+  const data = { exercise_id: item.id || item.exercise_id, name: item.name, muscle_group: group };
+  const icon = typeof createExerciseIcon === "function" ? createExerciseIcon(data, size) : analyticsElement("div", "analytics-icon-fallback", "🏋️");
+  const info = analyticsElement("div", "analytics-exercise-info");
+  info.appendChild(analyticsElement("div", "analytics-exercise-name", item.name));
+  if (group) info.appendChild(analyticsElement("div", "analytics-meta", group));
+  row.append(icon, info);
+  return row;
+}
+
 function analyticsRecordRow(label, value) {
 
   const row = analyticsElement(
@@ -1362,7 +1377,8 @@ function renderAnalyticsRecords() {
 
   records.forEach(record => {
 
-    const card = analyticsCard(record.name);
+    const card = analyticsElement("div", "analytics-card analytics-record-card");
+    card.appendChild(analyticsExerciseHeader(record));
 
     if (record.maxWeight) {
 
