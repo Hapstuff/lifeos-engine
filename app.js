@@ -1,5 +1,5 @@
 
-// LifeOS Frontend Engine v0.9.0
+// LifeOS Frontend Engine v1.0.0
 
 const API_URL =
   "https://script.google.com/macros/s/AKfycbwHra5BxVYEumzKRi1Ljbp9xY1hheIyj7S2WOkmXmQIQI2QRDyi-qpWsn_OjUYJkamZ/exec";
@@ -7,7 +7,7 @@ const API_URL =
 const telegram = window.Telegram?.WebApp;
 
 const LifeOS = {
-  version: "0.9.0",
+  version: "1.0.0",
   user: null,
   profile: null,
   programs: [],
@@ -51,9 +51,7 @@ async function api(action, data = {}) {
   const result = await response.json();
 
   if (!result.ok) {
-    throw new Error(
-      result.message || "Ошибка сервера"
-    );
+    throw new Error(result.message || "Ошибка сервера");
   }
 
   return result.data;
@@ -133,6 +131,13 @@ async function loadWorkoutModule() {
     loadAsset("workout.css?v=1.0.0", "css"),
     loadAsset("workout.js?v=1.0.0", "js")
   ]);
+
+  await loadAsset(
+    "progression.js?v=1.0.0",
+    "js"
+  );
+
+  installProgressionModule();
 }
 
 
@@ -180,6 +185,7 @@ function showScreen(screenName, saveHistory = true) {
 
   document.querySelectorAll(".screen")
     .forEach(screen => {
+
       screen.classList.remove("active");
     });
 
@@ -197,16 +203,12 @@ function goBack() {
   if (
     typeof WorkoutModule !== "undefined" &&
     WorkoutModule.busy
-  ) {
-    return;
-  }
+  ) return;
 
   if (
     typeof ProgramModule !== "undefined" &&
     ProgramModule.busy
-  ) {
-    return;
-  }
+  ) return;
 
   let previous =
     LifeOS.navigation.pop() || "home";
@@ -249,7 +251,7 @@ function hapticFeedback() {
 }
 
 
-// МОДУЛИ
+// МОДУЛИ LIFEOS
 
 function openModule(module) {
 
@@ -350,9 +352,7 @@ async function openTrainingSection(section) {
     settings: "Настройки"
   };
 
-  openPlaceholder(
-    names[section] || "Training"
-  );
+  openPlaceholder(names[section] || "Training");
 }
 
 function openPlaceholder(title) {
@@ -368,8 +368,7 @@ function openPlaceholder(title) {
 function formatNumber(value) {
 
   if (
-    value === null ||
-    value === undefined ||
+    value == null ||
     value === "" ||
     !Number.isFinite(Number(value))
   ) {
@@ -377,7 +376,7 @@ function formatNumber(value) {
   }
 
   return Number(value).toLocaleString("ru-RU", {
-    maximumFractionDigits: 1
+    maximumFractionDigits: 2
   });
 }
 
@@ -407,6 +406,7 @@ function renderTrainingStats() {
 
   Object.entries(fields).forEach(
     ([id, value]) => {
+
       setText(id, formatNumber(value));
     }
   );
@@ -421,7 +421,6 @@ async function refreshTrainingStats() {
   if (button.disabled) return;
 
   button.disabled = true;
-
   button.textContent = "Обновление...";
 
   try {
@@ -447,7 +446,6 @@ async function refreshTrainingStats() {
     setTimeout(() => {
 
       button.textContent = "↻ Обновить статистику";
-
       button.disabled = false;
 
     }, 1500);
