@@ -373,6 +373,7 @@ async function renderProgramDetails(programId) {
           const button = pButton(delta === -1 ? "↑ Выше" : "↓ Ниже", () => pEditAction("moveProgramExercise", {dayId:day.day_id,planExerciseId:exercise.plan_exercise_id,delta}, () => renderProgramDetails(programId)));
           button.disabled = !exercises[index+delta]; controls.appendChild(button);
         }
+        controls.appendChild(pButton("Удалить", () => {if(confirm("Удалить упражнение из плана? История сохранится.")) return pEditAction("deleteProgramExercise", {dayId:day.day_id,planExerciseId:exercise.plan_exercise_id}, () => renderProgramDetails(programId));}));
         row.appendChild(controls);
         card.appendChild(row);
       });
@@ -384,6 +385,7 @@ async function renderProgramDetails(programId) {
         )
       );
 
+      card.appendChild(pButton("Удалить день", () => {if(confirm("Удалить тренировочный день? История сохранится.")) return pEditAction("deleteProgramDay", {dayId:day.day_id}, () => renderProgramDetails(programId));}));
       content.appendChild(card);
     });
 
