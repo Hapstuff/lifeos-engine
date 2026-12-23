@@ -7,7 +7,7 @@ const API_URL =
 const telegram = window.Telegram?.WebApp;
 
 const LifeOS = {
-  version: "1.7.0-dev.2",
+  version: "1.7.0-dev.3",
   user: null,
   profile: null,
   programs: [],
@@ -137,7 +137,7 @@ async function loadWorkoutModule() {
 
   await Promise.all([
     loadAsset("workout.css?v=1.0.0", "css"),
-    loadAsset("workout.js?v=2.0.0", "js")
+    loadAsset("workout.js?v=2.1.0", "js")
   ]);
 
   await loadAsset(
@@ -643,7 +643,7 @@ async function initializeLifeOS() {
       "#screen-home .footer"
     );
 
-    LifeOS.version = "1.7.0-dev.1";
+    LifeOS.version = "1.7.0-dev.3";
     if (footer) {
       footer.textContent =
         "LifeOS Engine • v" + LifeOS.version;
