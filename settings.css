@@ -1,0 +1,8 @@
+.account-panel{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:16px;margin:12px 0;color:#f8fafc}
+.account-panel h3{margin:0 0 12px;font-size:16px}.account-panel p{color:#94a3b8;font-size:13px;line-height:1.5}
+.account-action{display:block;width:100%;text-align:left;background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:14px;padding:16px;margin:12px 0;font:inherit;cursor:pointer}
+.account-action small{display:block;color:#94a3b8;margin-top:6px}.account-action:disabled{opacity:.55;cursor:default}
+.account-panel select,.account-panel input[type=date]{box-sizing:border-box;width:100%;min-width:0;background:#0f172a;color:#f8fafc;border:1px solid #475569;border-radius:10px;padding:12px;font:inherit;color-scheme:dark}
+.account-dates{margin-top:12px}.account-dates label{display:block;margin:8px 0;color:#94a3b8;font-size:13px}.account-dates[hidden]{display:none}
+.account-check{display:flex;align-items:center;gap:10px;padding:9px 0;font-size:14px}.account-check input{width:20px;height:20px;accent-color:#818cf8;flex-shrink:0}
+.account-preview-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #334155;font-size:13px}.account-preview-row strong{color:#a5b4fc}
