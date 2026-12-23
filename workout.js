@@ -1,5 +1,5 @@
 
-// LifeOS Training — Workout v2.1
+// LifeOS Training — Workout v2.2
 
 const WorkoutModule = {
   state: null,
@@ -592,6 +592,40 @@ function renderActiveWorkout() {
 
 // ПОЛЯ ВВОДА
 
+function wQuickNumber(field, delta) {
+  const input = field.input;
+  const row = wElement("div", "");
+  Object.assign(row.style, {display:"flex",alignItems:"center",gap:"6px"});
+  function adjust(direction) {
+    if (WorkoutModule.busy || input.disabled) return;
+    const value = input.value === "" ? Number(input.min) : Number(input.value);
+    input.value = Math.min(Number(input.max), Math.max(Number(input.min),
+      Math.round((value + direction * delta) * 100) / 100));
+  }
+  const minus = wButton("−", () => adjust(-1), "secondary");
+  const plus = wButton("+", () => adjust(1), "secondary");
+  for (const button of [minus, plus]) Object.assign(button.style, {width:"36px",flexShrink:"0",padding:"10px 0",marginTop:"0"});
+  input.style.textAlign = "center";
+  input.style.padding = "12px 4px";
+  row.append(minus,input,plus);
+  field.field.appendChild(row);
+}
+function wQuickRir(field) {
+  const row = wElement("div", "");
+  Object.assign(row.style,{display:"flex",gap:"4px",flexWrap:"wrap",marginTop:"8px"});
+  const buttons = [];
+  const sync = () => buttons.forEach((b,i) => {
+    const selected = field.input.value !== "" && Number(field.input.value) === i;
+    b.setAttribute("aria-pressed", String(selected));
+    b.style.background = selected ? "#4f46e5" : "#1e293b";
+  });
+  for(let i=0;i<=5;i++) {
+    const b=wButton(String(i),()=>{if(!WorkoutModule.busy){field.input.value=i;sync();}},"secondary");
+    Object.assign(b.style,{flex:"1",width:"auto",minWidth:"30px",padding:"9px 4px",marginTop:"0"});
+    buttons.push(b);row.appendChild(b);
+  }
+  field.input.addEventListener("input",sync);field.field.appendChild(row);sync();
+}
 function wNumberField(label, value, min, max, step = 1) {
 
   const field = wElement("div", "workout-field");
@@ -687,7 +721,7 @@ function openWorkoutExercise(planExerciseId) {
 
   renderWorkoutExercise(planExerciseId);
 
-  showScreen("workout-exercise");
+  if (LifeOS.currentScreen !== "workout-exercise") showScreen("workout-exercise");
 }
 
 function renderWorkoutExercise(planExerciseId) {
@@ -722,9 +756,15 @@ function renderWorkoutExercise(planExerciseId) {
   const plan = wElement("div", "workout-card");
 
   const illustration = wExerciseHeader(exercise, 112);
+  const target = Number(exercise.target_sets);
+  const recommendation = wElement("div", "workout-grid");
+  recommendation.style.marginTop = "12px";
+  recommendation.append(wMetric("Вес по плану", exercise.tracking_type === "reps" ? "Свой вес" : formatNumber(exercise.target_weight_kg) + " кг"), wMetric("Повторения", exercise.rep_min + "–" + exercise.rep_max));
   plan.append(
     illustration,
-    wElement("div", "workout-title", "План"),
+    wElement("div", "workout-title", "Рекомендованная нагрузка"),
+    recommendation,
+    wElement("div", "workout-meta", working.length >= target ? "План выполнен · можно записать дополнительный подход" : "Рабочий подход " + (working.length + 1) + " из " + target),
 
     wElement(
       "div",
@@ -857,6 +897,10 @@ function renderWorkoutExercise(planExerciseId) {
   );
 
   rir.input.required = false;
+  weight.input.step = "any";
+  wQuickNumber(weight, 0.5);
+  wQuickNumber(reps, 1);
+  wQuickRir(rir);
 
   if (exercise.tracking_type === "reps") {
 
@@ -870,6 +914,8 @@ function renderWorkoutExercise(planExerciseId) {
     reps.field,
     rir.field
   );
+  rir.field.style.gridColumn = "1 / -1";
+  if (exercise.tracking_type === "reps") reps.field.style.gridColumn = "1 / -1";
 
   const check = wElement("label", "workout-check");
 
