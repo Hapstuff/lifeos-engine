@@ -7,7 +7,7 @@ const API_URL =
 const telegram = window.Telegram?.WebApp;
 
 const LifeOS = {
-  version: "1.3.0",
+  version: "1.7.0-dev.1",
   user: null,
   profile: null,
   programs: [],
@@ -77,6 +77,12 @@ function loadAsset(url, type) {
     return moduleAssets.get(url);
   }
 
+  const existing = Array.from(document.querySelectorAll(type === "css" ? "link[rel=stylesheet]" : "script[src]")).find(el => (type === "css" ? el.href : el.src) === new URL(url, document.baseURI).href);
+  if (existing) {
+    const ready = Promise.resolve();
+    moduleAssets.set(url, ready);
+    return ready;
+  }
   const promise = new Promise((resolve, reject) => {
 
     const element = document.createElement(
@@ -115,7 +121,7 @@ async function loadExerciseModule() {
 
   await Promise.all([
     loadAsset("exercises.css?v=1.0.0", "css"),
-    loadAsset("exercises.js?v=1.0.0", "js")
+    loadAsset("exercises.js?v=2.0.0", "js")
   ]);
 }
 
@@ -123,7 +129,7 @@ async function loadProgramModule() {
 
   await Promise.all([
     loadAsset("programs.css?v=1.0.0", "css"),
-    loadAsset("programs.js?v=1.0.0", "js")
+    loadAsset("programs.js?v=2.0.0", "js")
   ]);
 }
 
@@ -131,7 +137,7 @@ async function loadWorkoutModule() {
 
   await Promise.all([
     loadAsset("workout.css?v=1.0.0", "css"),
-    loadAsset("workout.js?v=1.0.0", "js")
+    loadAsset("workout.js?v=2.0.0", "js")
   ]);
 
   await loadAsset(
@@ -146,7 +152,7 @@ async function loadHistoryModule() {
 
   await Promise.all([
     loadAsset("history.css?v=1.0.0", "css"),
-    loadAsset("history.js?v=1.0.0", "js")
+    loadAsset("history.js?v=2.0.0", "js")
   ]);
 }
 
@@ -154,7 +160,7 @@ async function loadAnalyticsModule() {
 
   await Promise.all([
     loadAsset("analytics.css?v=1.0.0", "css"),
-    loadAsset("analytics.js?v=1.0.0", "js")
+    loadAsset("analytics.js?v=2.0.0", "js")
   ]);
 }
 
@@ -293,6 +299,7 @@ function goBack() {
   }
 
   showScreen(previous, false);
+  if (previous === "training") refreshTrainingDashboard();
 }
 
 function updateBackButton() {
@@ -358,6 +365,7 @@ function openTraining() {
   showScreen("training");
 
   renderTrainingStats();
+  refreshTrainingDashboard();
 }
 
 let openingModule = false;
@@ -524,6 +532,7 @@ async function refreshTrainingStats() {
     await loadProfile();
 
     renderTrainingStats();
+    await refreshTrainingDashboard();
 
     setAppStatus("LifeOS Online");
 
@@ -634,6 +643,7 @@ async function initializeLifeOS() {
       "#screen-home .footer"
     );
 
+    LifeOS.version = "1.7.0-dev.1";
     if (footer) {
       footer.textContent =
         "LifeOS Engine • v" + LifeOS.version;
@@ -664,6 +674,77 @@ async function initializeLifeOS() {
       error.message
     );
   }
+}
+
+
+// Training Dashboard 25.1
+let trainingDashboardRequest = 0;
+function trainingDateKey(value) {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return null;
+  const options = {year:"numeric",month:"2-digit",day:"2-digit",timeZone:LifeOS.user?.timezone || "Europe/Moscow"};
+  let parts;
+  try { parts = new Intl.DateTimeFormat("en-CA", options).formatToParts(date); }
+  catch (_) { parts = new Intl.DateTimeFormat("en-CA", {...options,timeZone:"Europe/Moscow"}).formatToParts(date); }
+  const get = type => parts.find(p => p.type === type)?.value;
+  return `${get("year")}-${get("month")}-${get("day")}`;
+}
+function renderTrainingWeek(items, available) {
+  const grid = document.getElementById("training-week");
+  if (!grid) return;
+  const today = trainingDateKey(new Date());
+  const monday = new Date(today + "T00:00:00Z");
+  monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay()+6)%7);
+  const dates = new Set(items.map(item => trainingDateKey(item.finishedAt)).filter(Boolean));
+  grid.replaceChildren();
+  let count = 0;
+  ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].forEach((label,i) => {
+    const day = new Date(monday); day.setUTCDate(day.getUTCDate()+i);
+    const key = day.toISOString().slice(0,10);
+    const done = available && dates.has(key);
+    if(done) count++;
+    const cell = document.createElement("div"); cell.className = "training-day";
+    const name = document.createElement("span"); name.textContent = label;
+    const tile = document.createElement("div"); tile.className = "training-day-tile";
+    if(done) tile.classList.add("done");
+    if(key===today) tile.classList.add("today");
+    tile.textContent = done ? "✓" : String(day.getUTCDate());
+    tile.setAttribute("aria-label", key + (available ? (done ? ": тренировка завершена" : ": нет тренировки") : ": данные недоступны"));
+    cell.append(name,tile); grid.append(cell);
+  });
+  setText("training-week-caption", available ? `Дней с тренировками: ${count} из 7` : "История недоступна");
+}
+async function refreshTrainingDashboard() {
+  const request = ++trainingDashboardRequest;
+  setText("training-week-caption", "Загрузка истории...");
+  setText("training-start-title", "Начать тренировку");
+  setText("training-start-description", "Проверяем активную тренировку...");
+  const activeTask = (async () => {
+    try {
+      const active = await api("getActiveWorkout");
+      if(request !== trainingDashboardRequest) return;
+      LifeOS.activeWorkout = active;
+      setText("training-start-title", active?.workout_id ? "Продолжить тренировку" : "Начать тренировку");
+      setText("training-start-description", active?.workout_id ? "Есть незавершённая тренировка" : "Выбрать программу и тренировочный день");
+    } catch (_) {
+      if(request === trainingDashboardRequest) setText("training-start-description", "Начать или продолжить тренировку");
+    }
+  })();
+  const historyTask = (async () => {
+    try {
+      let items = [], offset = 0;
+      while(true) {
+        const page = await api("getTrainingHistory", {days:8,offset,limit:50});
+        if(request !== trainingDashboardRequest) return;
+        items.push(...page.items);
+        if(!page.hasMore) break;
+        if(!Number.isFinite(page.nextOffset) || page.nextOffset <= offset) throw new Error("Ошибка пагинации");
+        offset = page.nextOffset;
+      }
+      renderTrainingWeek(items,true);
+    } catch (_) { if(request === trainingDashboardRequest) renderTrainingWeek([],false); }
+  })();
+  await Promise.all([activeTask,historyTask]);
 }
 
 document.addEventListener(
