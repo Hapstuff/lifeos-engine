@@ -7,7 +7,7 @@ const API_URL =
 const telegram = window.Telegram?.WebApp;
 
 const LifeOS = {
-  version: "1.7.0-dev.1",
+  version: "1.7.0-dev.2",
   user: null,
   profile: null,
   programs: [],
@@ -129,7 +129,7 @@ async function loadProgramModule() {
 
   await Promise.all([
     loadAsset("programs.css?v=1.0.0", "css"),
-    loadAsset("programs.js?v=2.0.0", "js")
+    loadAsset("programs.js?v=2.2.0", "js")
   ]);
 }
 
