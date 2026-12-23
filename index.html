@@ -754,12 +754,13 @@
 <div class="account-panel"><h3>Состав выгрузки</h3><button type="button" class="workout-secondary" id="account-export-all">Выбрать / снять все</button><div id="account-export-sheets"></div></div>
 <button type="submit" class="workout-primary">Предварительный просмотр</button>
 <div class="account-panel"><p id="account-export-status" role="status" aria-live="polite"></p><div id="account-export-preview"></div></div>
-<button type="button" class="workout-finish" disabled>Скачать Excel — следующий этап</button>
+<button type="button" class="workout-finish" id="account-export-download">Скачать Excel</button>
+<button type="button" class="workout-primary" id="account-export-save" hidden style="margin-bottom:16px">Сохранить файл</button>
 </form></section>
 </main>
 
 <script src="exercise-icons.js?v=2.2.0"></script>
-<script src="app.js?v=1.7.1-dev.1"></script>
+<script src="app.js?v=1.7.1-dev.2"></script>
 <script src="exercises.js?v=2.0.0"></script>
 <script src="programs.js?v=2.2.0"></script>
 <script src="workout.js?v=2.5.0"></script>
@@ -770,6 +771,6 @@
 <script src="quests.js?v=1.0.0"></script>
 <script src="engine.js?v=1.5.1"></script>
 
-<script src="settings.js?v=1.0.0"></script>
+<script src="settings.js?v=1.1.0"></script>
 </body>
 </html>
