@@ -1,5 +1,5 @@
 
-// LifeOS Training — Workout v2.3
+// LifeOS Training — Workout v2.4
 
 const WorkoutModule = {
   state: null,
@@ -1159,13 +1159,29 @@ function renderWorkoutSummary(result) {
     )
   );
 
+  const summary = result.summary;
+  if (summary) {
+    const card = wElement("div", "workout-card");
+    card.append(wElement("div","workout-title","Опыт за тренировку"));
+    const xp = wElement("div","workout-stat-value","+" + formatNumber(summary.xp) + " XP");
+    xp.style.color = "#fbbf24"; card.append(xp);
+    const b = summary.balance;
+    if (b) card.append(wElement("div","workout-meta","Уровень " + b.level + " · " + b.currentXP + " / " + b.requiredXP + " XP"),wProgress(b.currentXP,b.requiredXP));
+    if (!summary.xpComplete) card.append(wElement("div","workout-meta","Часть наград ожидает синхронизации"));
+    if (summary.recoveredXP > 0) card.append(wElement("div","workout-meta","Восстановлено отдельно: " + summary.recoveredXP + " XP"));
+    const training = summary.rewards.filter(e=>e.type!=="quest"&&e.type!=="achievement").reduce((n,e)=>n+e.xp,0);
+    card.append(wElement("div","workout-meta","Тренировка и подходы: +"+training+" XP"));
+    summary.rewards.filter(e=>e.type==="quest"||e.type==="achievement").forEach(e=>card.append(wElement("div","workout-meta",(e.type==="quest"?"Квест: ":"Достижение: ")+e.name+" · +"+e.xp+" XP")));
+    content.append(card);
+  } else content.append(wElement("div","workout-meta","Подробные награды недоступны. Проверь журнал опыта."));
   const grid = wElement("div", "workout-grid");
 
   const stats = [
     ["Время, мин", result.durationMin],
     ["Всего подходов", result.totalSets],
     ["Рабочих подходов", result.workingSets],
-    ["Тоннаж, кг", result.volumeKg]
+    ["Тоннаж, кг", result.volumeKg],
+    ["Повторений", result.summary?.totalReps]
   ];
 
   stats.forEach(([label, value]) => {
@@ -1191,6 +1207,17 @@ function renderWorkoutSummary(result) {
 
   content.appendChild(grid);
 
+  if (summary) {
+    const card = wElement("div","workout-card");
+    card.append(wElement("div","workout-title","Личные рекорды"));
+    if (!summary.records.length) card.append(wElement("div","workout-meta","Новых рекордов нет"));
+    summary.records.forEach(r=>{
+      card.append(wElement("div","workout-meta",r.name));
+      const line=wElement("div","workout-title",formatNumber(r.previous)+" → "+formatNumber(r.value)+(r.type==="weight"?" кг":" повт."));
+      line.style.color="#fbbf24";card.append(line);
+    });
+    content.append(card);
+  }
   if (workoutSummaryExercises.length) {
     const list = wElement("div", "workout-card");
     list.appendChild(wElement("div", "workout-title", "Выполненные упражнения"));
