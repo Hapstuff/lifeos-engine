@@ -1,6 +1,6 @@
 
 // ========================================
-// LifeOS Training — Programs v2.0
+// LifeOS Training — Programs v2.1
 // ========================================
 
 const ProgramModule = {
@@ -302,6 +302,7 @@ async function renderProgramDetails(programId) {
       )
     );
 
+    content.append(pButton("Переименовать программу", () => openProgramNameForm("Переименование", "Название", "", async name => {await api("renameProgram", {programId,name}); await renderProgramDetails(programId); await renderProgramList();}, details.program.name)), pButton("Архивировать программу", async () => {if (!confirm("Скрыть программу? История сохранится.")) return; await pEditAction("archiveProgram", {programId}, async () => {goBack(); await renderProgramList();});}));
     if (!details.days.length) {
 
       content.appendChild(
@@ -325,6 +326,7 @@ async function renderProgramDetails(programId) {
         )
       );
 
+      card.appendChild(pButton("Переименовать день", () => openProgramNameForm("Редактирование дня", "Название", "", async name => {await api("renameProgramDay", {dayId:day.day_id,name}); await renderProgramDetails(programId);}, day.name)));
       const exercises = day.exercises || [];
 
       card.appendChild(
@@ -335,7 +337,7 @@ async function renderProgramDetails(programId) {
         )
       );
 
-      exercises.forEach(exercise => {
+      exercises.forEach((exercise,index) => {
 
         const row = pElement(
           "div",
@@ -365,6 +367,13 @@ async function renderProgramDetails(programId) {
 
         row.appendChild(tags);
 
+        const controls = pElement("div", "program-grid");
+        controls.appendChild(pButton("Изменить", () => pEditExercise(day,exercise)));
+        for (const delta of [-1,1]) {
+          const button = pButton(delta === -1 ? "↑ Выше" : "↓ Ниже", () => pEditAction("moveProgramExercise", {dayId:day.day_id,planExerciseId:exercise.plan_exercise_id,delta}, () => renderProgramDetails(programId)));
+          button.disabled = !exercises[index+delta]; controls.appendChild(button);
+        }
+        row.appendChild(controls);
         card.appendChild(row);
       });
 
@@ -424,7 +433,7 @@ function openProgramNameForm(
   title,
   label,
   placeholder,
-  callback
+  callback, initialValue = ""
 ) {
 
   setText("program-form-title", title);
@@ -447,6 +456,7 @@ function openProgramNameForm(
   input.required = true;
   input.maxLength = 100;
   input.placeholder = placeholder;
+  input.value = initialValue;
 
   field.appendChild(input);
 
@@ -817,4 +827,26 @@ function renderAddExerciseForm(dayId) {
   content.appendChild(form);
 
   renderPicker();
+}
+async function pEditAction(action,data,refresh) {
+  if (ProgramModule.busy) return;
+  ProgramModule.busy = true;
+  try { await api(action,data); await refresh(); }
+  catch(error) { alert(error.message); }
+  finally { ProgramModule.busy = false; }
+}
+function pEditExercise(day,e) {
+  const programId = ProgramModule.currentProgramId;
+  setText("program-form-title","Редактирование упражнения");
+  const content = pContent("program-form-content");
+  const form = pElement("form","program-form");
+  const grid = pElement("div","program-grid");
+  const fields = {sets:pNumberField("Подходы",e.target_sets,1,20),repMin:pNumberField("Повторения от",e.rep_min,1,100),repMax:pNumberField("Повторения до",e.rep_max,1,100),weight:pNumberField("Вес, кг",e.target_weight_kg,0,1000,0.1),rest:pNumberField("Отдых, сек",e.planned_rest_sec,0,3600),weightStep:pNumberField("Шаг веса, кг",e.weight_step_kg ?? 2.5,0.1,100,0.1)};
+  Object.values(fields).forEach(f=>grid.appendChild(f.field));
+  if(e.tracking_type === "reps") for(const key of ["weight","weightStep"]) {fields[key].field.hidden=true;fields[key].input.disabled=true;}
+  const submit=pElement("button","program-primary","Сохранить"); submit.type="submit";
+  const errorBox=pElement("div","program-error");
+  form.append(pExerciseHeader(e),grid,submit,errorBox); content.replaceChildren(form);
+  form.onsubmit=async event=>{event.preventDefault();if(ProgramModule.busy)return;ProgramModule.busy=true;submit.disabled=true;errorBox.textContent="";try{const options=Object.fromEntries(Object.entries(fields).map(([k,f])=>[k,Number(f.input.value)]));await api("editProgramExercise",{dayId:day.day_id,planExerciseId:e.plan_exercise_id,options});await renderProgramDetails(programId);if(LifeOS.currentScreen==="program-form")goBack();}catch(error){errorBox.textContent=error.message;}finally{ProgramModule.busy=false;submit.disabled=false;}};
+  showScreen("program-form");
 }
