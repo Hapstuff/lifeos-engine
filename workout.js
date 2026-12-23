@@ -1,5 +1,4 @@
-
-// LifeOS Training — Workout v2.4
+// LifeOS Training — Workout v2.5
 
 const WorkoutModule = {
   state: null,
@@ -464,6 +463,7 @@ function wStartElapsed() {
   wElapsedInterval = setInterval(tick, 1000);
 }
 function wNextIncomplete() {
+  if (WorkoutModule.state?.mode === "free") return null;
   return WorkoutModule.state?.exercises.find(e =>
     wWorkingSets(e.plan_exercise_id).length < Number(e.target_sets));
 }
@@ -486,6 +486,7 @@ function renderActiveWorkout() {
 
   content.replaceChildren();
 
+  if (state.mode === "free") { renderFreeActive(content,state); return; }
   const header = wElement("div", "workout-card");
 
   const planned = state.exercises.reduce(
@@ -762,6 +763,9 @@ function renderWorkoutExercise(planExerciseId) {
 
   const illustration = wExerciseHeader(exercise, 112);
   const target = Number(exercise.target_sets);
+  if (state.mode === "free") {
+    plan.append(illustration,wElement("div","workout-meta","Рабочих подходов: " + working.length),wElement("div","workout-meta","Отдых: " + exercise.planned_rest_sec + " сек"));
+  } else {
   const recommendation = wElement("div", "workout-grid");
   recommendation.style.marginTop = "12px";
   recommendation.append(wMetric(state.mode === "free" ? "Выбранный вес" : "Вес по плану", exercise.tracking_type === "reps" ? "Свой вес" : formatNumber(exercise.target_weight_kg) + " кг"), wMetric("Повторения", exercise.rep_min + "–" + exercise.rep_max));
@@ -800,9 +804,10 @@ function renderWorkoutExercise(planExerciseId) {
     )
   );
 
+  }
   const index = state.exercises.indexOf(exercise);
   plan.appendChild(wElement("div", "workout-meta", "Упражнение " + (index + 1) + " / " + state.exercises.length));
-  plan.appendChild(wSetSegments(working.length, Number(exercise.target_sets)));
+  if (state.mode !== "free") plan.appendChild(wSetSegments(working.length, Number(exercise.target_sets)));
   plan.appendChild(wElement("div", "workout-meta workout-elapsed", wElapsedText(state.workout.started_at)));
   const nav = wElement("div", "workout-grid");
   const prev = wButton("‹ Предыдущее", () => openWorkoutExercise(state.exercises[index - 1].plan_exercise_id), "secondary");
@@ -1101,8 +1106,10 @@ async function completeWorkout() {
       notes: ""
     });
 
+    const free = WorkoutModule.state.mode === "free";
     workoutSummaryExercises = WorkoutModule.state.exercises.map(exercise => ({
       ...exercise,
+      free,
       completedSets: wWorkingSets(exercise.plan_exercise_id).length
     })).filter(exercise => exercise.completedSets > 0);
 
@@ -1223,7 +1230,7 @@ function renderWorkoutSummary(result) {
     list.appendChild(wElement("div", "workout-title", "Выполненные упражнения"));
     workoutSummaryExercises.forEach(exercise => {
       const row = wExerciseHeader(exercise, 56, null,
-        "Рабочие подходы: " + exercise.completedSets + " / " + exercise.target_sets);
+        "Рабочие подходы: " + exercise.completedSets + (exercise.free ? "" : " / " + exercise.target_sets));
       row.style.marginTop = "12px";
       list.appendChild(row);
     });
@@ -1281,27 +1288,14 @@ async function openFreePicker() {
   } catch(e) { alert(e.message); renderActiveWorkout(); }
   finally { WorkoutModule.busy=false; }
 }
-function renderFreeOptions(exercise) {
+async function renderFreeOptions(exercise) {
   if(WorkoutModule.busy) return;
-  const content=wContent("workout-active-content"); content.replaceChildren();
-  const form=wElement("form","workout-card"); form.appendChild(wExerciseHeader(exercise,72));
-  const grid=wElement("div","workout-grid");
-  const sets=wNumberField("Подходы",3,1,20), min=wNumberField("Повторения от",8,1,100), max=wNumberField("Повторения до",12,1,100), weight=wNumberField("Вес, кг",0,0,1000,"any"), rest=wNumberField("Отдых, сек",Number(exercise.default_rest_sec ?? 120),0,3600);
-  if(exercise.tracking_type==="reps") {weight.field.hidden=true;weight.input.disabled=true;}
-  grid.append(sets.field,min.field,max.field,weight.field,rest.field);
-  const save=wElement("button","workout-primary","Добавить"); save.type="submit";
-  const error=wElement("div","workout-error"); form.append(grid,save,error);
-  form.onsubmit=async ev=>{
-    ev.preventDefault(); if(WorkoutModule.busy)return;
-    if(Number(min.input.value)>Number(max.input.value)){error.textContent="Проверь диапазон повторений";return;}
-    WorkoutModule.busy=true;save.disabled=true;
-    try {
-      WorkoutModule.state=await api("addFreeExercise",{workoutId:WorkoutModule.state.workout.workout_id,exerciseId:exercise.exercise_id,options:{sets:Number(sets.input.value),repMin:Number(min.input.value),repMax:Number(max.input.value),weight:Number(weight.input.value),rest:Number(rest.input.value)}});
-      renderActiveWorkout();
-    } catch(e){error.textContent=e.message;save.disabled=false;}
-    finally{WorkoutModule.busy=false;}
-  };
-  content.append(form,wButton("Назад к выбору",openFreePicker,"secondary"),wButton("К тренировке",renderActiveWorkout,"secondary"));
+  WorkoutModule.busy=true;
+  try {
+    WorkoutModule.state=await api("addFreeExercise",{workoutId:WorkoutModule.state.workout.workout_id,exerciseId:exercise.exercise_id});
+    renderActiveWorkout();
+  } catch(e){alert(e.message);}
+  finally{WorkoutModule.busy=false;}
 }
 async function removeFreePlan(planExerciseId) {
   if(WorkoutModule.busy || !confirm("Удалить упражнение?"))return;
@@ -1311,9 +1305,28 @@ async function removeFreePlan(planExerciseId) {
   finally{WorkoutModule.busy=false;}
 }
 async function cancelFreeSession() {
-  if(WorkoutModule.busy || !confirm("Отменить пустую тренировку?"))return;
+  if(WorkoutModule.busy || !confirm("Отменить тренировку? Разминочные подходы не попадут в историю и XP не начислится."))return;
   WorkoutModule.busy=true;
   try{await api("cancelFreeWorkout",{workoutId:WorkoutModule.state.workout.workout_id});WorkoutModule.state=null;LifeOS.activeWorkout=null;wStopElapsed();LifeOS.navigation=["home"];showScreen("training",false);refreshTrainingDashboard();}
   catch(e){alert(e.message);}
   finally{WorkoutModule.busy=false;}
+}
+
+function renderFreeActive(content,state) {
+  const working=state.sets.filter(s=>s.set_type==="working").length;
+  const header=wElement("div","workout-card");
+  const metrics=wElement("div","workout-grid");
+  metrics.style.gridTemplateColumns="repeat(3,minmax(0,1fr))";
+  metrics.append(wMetric("Время",wElapsedText(state.workout.started_at),true),wMetric("Упражнения",state.exercises.length),wMetric("Рабочие",working));
+  header.append(wElement("div","workout-title","Свободная тренировка"),metrics,wButton("＋ Добавить упражнение",openFreePicker));
+  content.append(header);
+  state.exercises.forEach(e=>{
+    const sets=wExerciseSets(e.plan_exercise_id);
+    const card=wElement("div","workout-card");
+    card.append(wExerciseHeader(e,72),wElement("div","workout-meta","Рабочих подходов: "+wWorkingSets(e.plan_exercise_id).length+" · Всего: "+sets.length),wButton("Записать подход",()=>openWorkoutExercise(e.plan_exercise_id)));
+    if(!sets.length)card.append(wButton("Удалить упражнение",()=>removeFreePlan(e.plan_exercise_id),"secondary"));
+    content.append(card);
+  });
+  if(!working)content.append(wButton("Отменить тренировку",cancelFreeSession,"secondary"));
+  const finish=wButton("Завершить тренировку",completeWorkout,"finish");finish.disabled=!working;content.append(finish);wStartElapsed();
 }
