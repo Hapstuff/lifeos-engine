@@ -1,5 +1,5 @@
-// LifeOS Integration Engine v1.5.0
-const IntegrationEngine = {version:'1.5.0', history:null, historyPromise:null, generation:0, profilePromise:null, profileGeneration:0};
+// LifeOS Integration Engine v1.5.1
+const IntegrationEngine = {version:'1.5.1', history:null, historyPromise:null, generation:0, profilePromise:null, profileGeneration:0};
 const XPJournal = {items:[], offset:0, hasMore:false, busy:false, filter:'all', request:0};
 const engineOriginalHistory = rpgLoadHistory;
 rpgLoadHistory = async function(){
@@ -108,5 +108,5 @@ openModule=function(module){if(module==='Quests'&&LifeOS.initialized){hapticFeed
 const engineOriginalAPI=api;
 api=async function(action,data={}){const result=await engineOriginalAPI(action,data);if(action==='finishWorkout'){invalidateEngineHistory();refreshQuestHome();refreshCharacterHome();}return result;};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&LifeOS.initialized){invalidateEngineHistory();refreshCharacterHome();refreshQuestHome();}});
-LifeOS.version='1.5.0';
+
 document.addEventListener('DOMContentLoaded',()=>{let attempts=0;const timer=setInterval(()=>{if(LifeOS.initialized){clearInterval(timer);refreshQuestHome();}else if(++attempts>=120)clearInterval(timer);},500);});
