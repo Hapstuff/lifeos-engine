@@ -1,5 +1,5 @@
 
-// LifeOS Training — Workout v2.0
+// LifeOS Training — Workout v2.1
 
 const WorkoutModule = {
   state: null,
@@ -436,6 +436,42 @@ function wProgress(value, target) {
 
 // ЭКРАН АКТИВНОЙ ТРЕНИРОВКИ
 
+let wElapsedInterval = null;
+function wStopElapsed() {
+  clearInterval(wElapsedInterval);
+  wElapsedInterval = null;
+}
+function wElapsedText(start, now = Date.now()) {
+  const timestamp = new Date(start).getTime();
+  if (!start || !Number.isFinite(timestamp)) return "—";
+  const seconds = Math.max(0, Math.floor((now - timestamp) / 1000));
+  const pad = n => String(n).padStart(2, "0");
+  return (seconds >= 3600 ? pad(Math.floor(seconds / 3600)) + ":" : "") +
+    pad(Math.floor(seconds / 60) % 60) + ":" + pad(seconds % 60);
+}
+function wStartElapsed() {
+  wStopElapsed();
+  const tick = () => {
+    const state = WorkoutModule.state;
+    if (!state || state.workout.status !== "active") { wStopElapsed(); return; }
+    document.querySelectorAll(".workout-elapsed").forEach(el => {
+      el.textContent = wElapsedText(state.workout.started_at);
+    });
+  };
+  tick();
+  wElapsedInterval = setInterval(tick, 1000);
+}
+function wNextIncomplete() {
+  return WorkoutModule.state?.exercises.find(e =>
+    wWorkingSets(e.plan_exercise_id).length < Number(e.target_sets));
+}
+function wMetric(label, value, elapsed = false) {
+  const card = wElement("div", "workout-stat");
+  card.append(wElement("div", "workout-stat-value" + (elapsed ? " workout-elapsed" : ""), value),
+    wElement("div", "workout-stat-label", label));
+  return card;
+}
+
 function renderActiveWorkout() {
 
   const state = WorkoutModule.state;
@@ -469,24 +505,21 @@ function renderActiveWorkout() {
     0
   );
 
-  header.append(
-    wElement(
-      "div",
-      "workout-title",
-      state.day.name
-    ),
-
-    wElement(
-      "div",
-      "workout-meta",
-      "Рабочих подходов: " +
-      working + " / " + planned
-    ),
-
-    wProgress(completed, planned)
-  );
-
+  const next = wNextIncomplete();
+  const percent = planned > 0 ? Math.min(100, Math.round(completed / planned * 100)) : 0;
+  const metrics = wElement("div", "workout-grid");
+  metrics.style.gridTemplateColumns = "repeat(3,minmax(0,1fr))";
+  metrics.style.marginTop = "12px";
+  metrics.append(wMetric("Время", wElapsedText(state.workout.started_at), true),
+    wMetric("По плану", completed + "/" + planned), wMetric("Прогресс", percent + "%"));
+  header.append(wElement("div", "workout-title", state.day.name), metrics,
+    wElement("div", "workout-meta", "Рабочих подходов всего: " + working),
+    wProgress(completed, planned));
+  if (next) header.appendChild(wButton("Продолжить · " + next.exercise_name,
+    () => openWorkoutExercise(next.plan_exercise_id)));
+  else header.appendChild(wElement("div", "workout-meta", "Все упражнения по плану выполнены"));
   content.appendChild(header);
+  wStartElapsed();
 
   state.exercises.forEach((exercise, index) => {
 
@@ -502,7 +535,10 @@ function renderActiveWorkout() {
       card.classList.add("completed");
     }
 
-    if (done > 0 && done < target) card.style.borderColor = "#818cf8";
+    if (next && next.plan_exercise_id === exercise.plan_exercise_id) {
+      card.style.borderColor = "#818cf8";
+      card.appendChild(wElement("div", "workout-meta", "Следующее упражнение"));
+    }
 
     const weight =
       exercise.tracking_type === "reps"
@@ -646,6 +682,7 @@ function wSetTable(sets) {
 
 function openWorkoutExercise(planExerciseId) {
 
+  if (WorkoutModule.busy || !WorkoutModule.state) return;
   WorkoutModule.selectedExerciseId = planExerciseId;
 
   renderWorkoutExercise(planExerciseId);
@@ -718,6 +755,17 @@ function renderWorkoutExercise(planExerciseId) {
     )
   );
 
+  const index = state.exercises.indexOf(exercise);
+  plan.appendChild(wElement("div", "workout-meta", "Упражнение " + (index + 1) + " / " + state.exercises.length));
+  plan.appendChild(wSetSegments(working.length, Number(exercise.target_sets)));
+  plan.appendChild(wElement("div", "workout-meta workout-elapsed", wElapsedText(state.workout.started_at)));
+  const nav = wElement("div", "workout-grid");
+  const prev = wButton("‹ Предыдущее", () => openWorkoutExercise(state.exercises[index - 1].plan_exercise_id), "secondary");
+  const nextButton = wButton("Следующее ›", () => openWorkoutExercise(state.exercises[index + 1].plan_exercise_id), "secondary");
+  prev.disabled = index === 0;
+  nextButton.disabled = index === state.exercises.length - 1;
+  nav.append(prev, nextButton);
+  plan.appendChild(nav);
   content.appendChild(plan);
 
   const history = wElement("div", "workout-card");
@@ -927,6 +975,10 @@ function renderWorkoutExercise(planExerciseId) {
   };
 
   content.appendChild(form);
+  const nextIncomplete = wNextIncomplete();
+  if (working.length >= Number(exercise.target_sets) && nextIncomplete && nextIncomplete.plan_exercise_id !== planExerciseId) {
+    content.appendChild(wButton("Перейти к незавершённому упражнению", () => openWorkoutExercise(nextIncomplete.plan_exercise_id)));
+  }
 
   content.appendChild(
     wButton(
@@ -1006,6 +1058,7 @@ async function completeWorkout() {
     LifeOS.activeWorkout = null;
 
     WorkoutModule.state = null;
+    wStopElapsed();
 
     renderWorkoutSummary(result);
 
@@ -1109,6 +1162,7 @@ function renderWorkoutSummary(result) {
         showScreen("training", false);
 
         renderTrainingStats();
+        if (typeof refreshTrainingDashboard === "function") refreshTrainingDashboard();
       }
     )
   );
