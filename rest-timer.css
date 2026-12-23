@@ -1,158 +1,30 @@
-
-.rest-timer-panel {
-  position: fixed;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 700px;
-  padding: 18px;
-  padding-bottom: calc(
-    18px + env(safe-area-inset-bottom, 0px)
-  );
-  background: #1e293b;
-  border: 1px solid #475569;
-  border-radius: 22px 22px 0 0;
-  box-shadow: 0 -8px 35px rgba(0, 0, 0, 0.3);
-  z-index: 1000;
-}
-
-.rest-timer-panel[hidden] {
-  display: none;
-}
-
-.rest-timer-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.rest-timer-title {
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.rest-timer-toggle {
-  background: #334155;
-  border: none;
-  border-radius: 9px;
-  padding: 8px 12px;
-  color: #cbd5e1;
-}
-
-.rest-timer-circle {
-  position: relative;
-  width: 160px;
-  height: 160px;
-  margin: 15px auto;
-}
-
-.rest-timer-circle svg {
-  width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
-}
-
-.rest-timer-track {
-  fill: none;
-  stroke: #334155;
-  stroke-width: 7;
-}
-
-.rest-timer-fill {
-  fill: none;
-  stroke: #818cf8;
-  stroke-width: 7;
-  stroke-linecap: round;
-  stroke-dasharray: 289.03;
-  transition: stroke-dashoffset 0.3s;
-}
-
-.rest-timer-clock {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.rest-timer-value {
-  font-size: 36px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.rest-timer-planned {
-  color: #94a3b8;
-  font-size: 12px;
-  margin-top: 5px;
-}
-
-.rest-timer-status {
-  text-align: center;
-  color: #94a3b8;
-  font-size: 12px;
-  margin: 10px 0;
-}
-
-.rest-timer-controls {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-.rest-timer-button {
-  padding: 13px;
-  border: 1px solid #475569;
-  border-radius: 12px;
-  background: #0f172a;
-  color: #f8fafc;
-  font-weight: 600;
-}
-
-.rest-timer-finish {
-  width: 100%;
-  margin-top: 10px;
-  padding: 14px;
-  background: #4f46e5;
-  border: none;
-  border-radius: 12px;
-  color: white;
-  font-weight: 600;
-}
-
-.rest-timer-button:disabled,
-.rest-timer-finish:disabled {
-  opacity: 0.5;
-}
-
-.rest-timer-panel.expired .rest-timer-value {
-  color: #4ade80;
-}
-
-.rest-timer-panel.expired .rest-timer-fill {
-  stroke: #4ade80;
-}
-
-.rest-timer-panel.collapsed .rest-timer-body {
-  display: none;
-}
-
-.rest-timer-mini {
-  display: none;
-  color: #a5b4fc;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.rest-timer-panel.collapsed .rest-timer-mini {
-  display: block;
-}
-
-.rest-timer-error {
-  color: #f87171;
-  text-align: center;
-  font-size: 12px;
-  margin-top: 8px;
-}
+.rest-timer-panel {position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:700px;box-sizing:border-box;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));background:#1e293b;border:1px solid #475569;border-radius:22px 22px 0 0;box-shadow:0 -8px 35px rgba(0,0,0,.3);z-index:1000;max-height:80vh;overflow-y:auto;}
+.rest-timer-panel[hidden]{display:none}
+.rest-timer-header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rest-timer-title{font-size:15px;font-weight:700;min-width:0;flex:1;overflow-wrap:anywhere}
+.rest-timer-context{font-size:11px;color:#94a3b8;font-weight:400;margin-top:4px}
+.rest-timer-toggle{background:#334155;border:none;border-radius:9px;padding:8px;color:#cbd5e1}
+.rest-timer-circle{position:relative;width:140px;height:140px;margin:10px auto}
+.rest-timer-circle svg{width:100%;height:100%;transform:rotate(-90deg)}
+.rest-timer-track{fill:none;stroke:#334155;stroke-width:7}
+.rest-timer-fill{fill:none;stroke:#818cf8;stroke-width:7;stroke-linecap:round;stroke-dasharray:289.03;transition:stroke-dashoffset .3s}
+.rest-timer-clock{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.rest-timer-value{font-size:36px;font-weight:700;font-variant-numeric:tabular-nums}
+.rest-timer-planned,.rest-timer-status{color:#94a3b8;font-size:12px;text-align:center;margin:5px 0}
+.rest-timer-controls,.rest-timer-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.rest-timer-presets{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rest-timer-button,.rest-timer-finish{padding:10px 6px;border:1px solid #475569;border-radius:12px;background:#0f172a;color:#f8fafc;font-weight:600;min-width:0}
+.rest-timer-finish{width:100%;margin-top:8px;background:#4f46e5;border:none;color:white}
+.rest-timer-button:disabled,.rest-timer-finish:disabled{opacity:.5}
+.rest-timer-panel.expired .rest-timer-value,.rest-timer-panel.expired .rest-timer-mini{color:#4ade80}
+.rest-timer-panel.expired .rest-timer-fill{stroke:#4ade80}
+.rest-timer-panel.collapsed .rest-timer-body{display:none}
+.rest-timer-mini,.rest-timer-compact{display:none}
+.rest-timer-mini{color:#a5b4fc;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.rest-timer-panel.collapsed .rest-timer-mini{display:block}
+.rest-timer-panel.collapsed .rest-timer-compact{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.rest-timer-compact .rest-timer-finish{margin:0}
+.rest-timer-mini-track{grid-column:1/-1;height:5px;background:#334155;border-radius:8px;overflow:hidden}
+#rest-timer-mini-fill{height:100%;background:#818cf8;transition:width .3s}
+.rest-timer-error{color:#f87171;text-align:center;font-size:12px;margin-top:8px}
+.rest-timer-error:empty{display:none}
