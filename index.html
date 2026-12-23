@@ -374,6 +374,7 @@
   </style>
 
   <link rel="stylesheet" href="workout.css?v=1.0.0">
+  <link rel="stylesheet" href="settings.css?v=1.0.0">
 </head>
 
 <body>
@@ -531,6 +532,7 @@
 
     </div>
 
+    <button class="account-action" onclick="openAccountSettings()">⚙️ Настройки аккаунта<small>Экспорт и данные</small></button>
     <div class="footer">
       LifeOS Engine • Загрузка версии...
     </div>
@@ -738,10 +740,26 @@
 
   </section>
 
+<section id="screen-account-settings" class="screen">
+<header class="page-header"><button class="back-button" onclick="goBack()">‹</button><div class="page-title">Настройки аккаунта</div></header>
+<button class="account-action" onclick="openAccountExport()">📊 Экспорт данных<small>История и статистика в Excel</small></button>
+<button class="account-action" disabled>💾 Резервное копирование<small>Скоро</small></button>
+<div class="account-panel">Версия LifeOS: <strong id="account-settings-version"></strong></div>
+</section>
+<section id="screen-account-export" class="screen">
+<header class="page-header"><button class="back-button" onclick="goBack()">‹</button><div class="page-title">Экспорт данных</div></header>
+<form id="account-export-form">
+<div class="account-panel"><h3>Период выгрузки</h3><select id="account-export-period"><option value="week">7 дней</option><option value="month">30 дней</option><option value="quarter">90 дней</option><option value="year" selected>Последний год</option><option value="all">За всё время</option><option value="custom">Свой период</option></select>
+<div id="account-export-dates" class="account-dates" hidden><label for="account-export-from">С даты</label><input id="account-export-from" type="date"><label for="account-export-to">По дату</label><input id="account-export-to" type="date"></div></div>
+<div class="account-panel"><h3>Состав выгрузки</h3><button type="button" class="workout-secondary" id="account-export-all">Выбрать / снять все</button><div id="account-export-sheets"></div></div>
+<button type="submit" class="workout-primary">Предварительный просмотр</button>
+<div class="account-panel"><p id="account-export-status" role="status" aria-live="polite"></p><div id="account-export-preview"></div></div>
+<button type="button" class="workout-finish" disabled>Скачать Excel — следующий этап</button>
+</form></section>
 </main>
 
 <script src="exercise-icons.js?v=2.2.0"></script>
-<script src="app.js?v=1.7.0"></script>
+<script src="app.js?v=1.7.1-dev.1"></script>
 <script src="exercises.js?v=2.0.0"></script>
 <script src="programs.js?v=2.2.0"></script>
 <script src="workout.js?v=2.5.0"></script>
@@ -752,5 +770,6 @@
 <script src="quests.js?v=1.0.0"></script>
 <script src="engine.js?v=1.5.1"></script>
 
+<script src="settings.js?v=1.0.0"></script>
 </body>
 </html>
