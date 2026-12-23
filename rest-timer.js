@@ -1,6 +1,5 @@
-
 // ========================================
-// LifeOS Training — Rest Timer v2.0
+// LifeOS Training — Rest Timer v2.1
 // ========================================
 
 const RestTimer = {
@@ -487,6 +486,12 @@ const restOriginalApi = api;
 
 api = async function(action, data = {}) {
 
+  if (action === "cancelFreeWorkout") {
+    if (RestTimer.busy) throw new Error("Дождись обновления таймера");
+    restSetBusy(true);
+    try { const result=await restOriginalApi(action,data); hideRestTimer(); return result; }
+    finally { restSetBusy(false); }
+  }
   const isWorkoutWrite =
     action === "logSet" ||
     action === "finishWorkout";
@@ -575,7 +580,7 @@ api = async function(action, data = {}) {
 
   if (
     action === "getWorkoutState" ||
-    action === "startWorkout"
+    action === "startWorkout" || action === "startFreeWorkout"
   ) {
 
     if (!RestTimer.busy) {
