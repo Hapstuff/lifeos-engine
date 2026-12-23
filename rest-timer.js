@@ -1,6 +1,6 @@
 
 // ========================================
-// LifeOS Training — Rest Timer v1.0
+// LifeOS Training — Rest Timer v2.0
 // ========================================
 
 const RestTimer = {
@@ -32,7 +32,7 @@ function setupRestTimer() {
     <div class="rest-timer-header">
 
       <div class="rest-timer-title">
-        ⏱ Отдых
+        ⏱ Отдых <div id="rest-timer-context" class="rest-timer-context"></div>
       </div>
 
       <div class="rest-timer-mini"
@@ -48,6 +48,11 @@ function setupRestTimer() {
 
     </div>
 
+    <div class="rest-timer-compact">
+      <button class="rest-timer-button" onclick="changeRestTime(30)">+30 с</button>
+      <button class="rest-timer-finish" onclick="stopRestTimer()">Готово</button>
+      <div class="rest-timer-mini-track"><div id="rest-timer-mini-fill"></div></div>
+    </div>
     <div class="rest-timer-body">
 
       <div class="rest-timer-circle">
@@ -101,16 +106,19 @@ function setupRestTimer() {
 
       </div>
 
+      <div class="rest-timer-presets">
+        ${[60,90,120,180].map(sec => `<button class="rest-timer-button" onclick="setRestDuration(${sec})">${sec} с</button>`).join("")}
+      </div>
       <button class="rest-timer-finish"
               onclick="stopRestTimer()">
         Завершить отдых
       </button>
 
+    </div>
       <div class="rest-timer-error"
            id="rest-timer-error">
       </div>
 
-    </div>
   `;
 
   document.body.appendChild(panel);
@@ -207,16 +215,17 @@ function activateRestTimer(timer) {
 
   if (!sameSet) {
 
-    RestTimer.collapsed = false;
+    RestTimer.collapsed = true;
 
-    panel.classList.remove("collapsed");
+    panel.classList.add("collapsed");
 
     restText(
       "rest-timer-toggle",
-      "Свернуть"
+      "Развернуть"
     );
   }
 
+  restText("rest-timer-context", [timer.exerciseName, timer.setNumber != null ? "Подход " + timer.setNumber : ""].filter(Boolean).join(" · "));
   panel.hidden = false;
 
   restText("rest-timer-error", "");
@@ -261,6 +270,7 @@ function updateRestTimer() {
     remaining / Math.max(1, RestTimer.plannedSec)
   );
 
+  document.getElementById("rest-timer-mini-fill").style.width = (ratio * 100) + "%";
   const fill = document.getElementById(
     "rest-timer-fill"
   );
@@ -361,6 +371,12 @@ function restSetBusy(value) {
 
 // ИЗМЕНЕНИЕ ВРЕМЕНИ
 
+function setRestDuration(seconds) {
+  if (!RestTimer.timer || RestTimer.busy) return;
+  const delta = seconds - RestTimer.plannedSec;
+  if (delta) return changeRestTime(delta);
+}
+
 async function changeRestTime(deltaSeconds) {
 
   if (!RestTimer.timer || RestTimer.busy) {
@@ -373,16 +389,12 @@ async function changeRestTime(deltaSeconds) {
 
     const setId = RestTimer.timer.setId;
 
-    await api("adjustRestTimer", {
+    const timer = await api("adjustRestTimer", {
 
       setId,
 
       deltaSeconds
 
-    });
-
-    const timer = await api("getRestTimer", {
-      setId
     });
 
     activateRestTimer(timer);
