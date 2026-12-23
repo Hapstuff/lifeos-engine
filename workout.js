@@ -1,5 +1,5 @@
 
-// LifeOS Training — Workout v2.2
+// LifeOS Training — Workout v2.3
 
 const WorkoutModule = {
   state: null,
@@ -184,13 +184,15 @@ async function openWorkoutModule() {
 
     content.replaceChildren();
 
+    content.appendChild(wButton("＋ Свободная тренировка", beginFreeWorkout));
+
     if (!programs.length) {
 
       content.appendChild(
         wElement(
           "div",
           "workout-empty",
-          "Сначала создай тренировочную программу"
+          "Нет программ. Можно начать свободную тренировку."
         )
       );
 
@@ -517,7 +519,8 @@ function renderActiveWorkout() {
     wProgress(completed, planned));
   if (next) header.appendChild(wButton("Продолжить · " + next.exercise_name,
     () => openWorkoutExercise(next.plan_exercise_id)));
-  else header.appendChild(wElement("div", "workout-meta", "Все упражнения по плану выполнены"));
+  else header.appendChild(wElement("div", "workout-meta", planned ? "Все упражнения по плану выполнены" : "Добавь первое упражнение"));
+  if (state.mode === "free") header.appendChild(wButton("＋ Добавить упражнение", openFreePicker));
   content.appendChild(header);
   wStartElapsed();
 
@@ -575,9 +578,11 @@ function renderActiveWorkout() {
       )
     );
 
+    if (state.mode === "free" && !wExerciseSets(exercise.plan_exercise_id).length) card.appendChild(wButton("Удалить упражнение", () => removeFreePlan(exercise.plan_exercise_id), "secondary"));
     content.appendChild(card);
   });
 
+  if (state.mode === "free" && !state.sets.length) content.appendChild(wButton("Отменить тренировку", cancelFreeSession, "secondary"));
   const finish = wButton(
     "Завершить тренировку",
     completeWorkout,
@@ -759,10 +764,10 @@ function renderWorkoutExercise(planExerciseId) {
   const target = Number(exercise.target_sets);
   const recommendation = wElement("div", "workout-grid");
   recommendation.style.marginTop = "12px";
-  recommendation.append(wMetric("Вес по плану", exercise.tracking_type === "reps" ? "Свой вес" : formatNumber(exercise.target_weight_kg) + " кг"), wMetric("Повторения", exercise.rep_min + "–" + exercise.rep_max));
+  recommendation.append(wMetric(state.mode === "free" ? "Выбранный вес" : "Вес по плану", exercise.tracking_type === "reps" ? "Свой вес" : formatNumber(exercise.target_weight_kg) + " кг"), wMetric("Повторения", exercise.rep_min + "–" + exercise.rep_max));
   plan.append(
     illustration,
-    wElement("div", "workout-title", "Рекомендованная нагрузка"),
+    wElement("div", "workout-title", state.mode === "free" ? "Выбранная нагрузка" : "Рекомендованная нагрузка"),
     recommendation,
     wElement("div", "workout-meta", working.length >= target ? "План выполнен · можно записать дополнительный подход" : "Рабочий подход " + (working.length + 1) + " из " + target),
 
@@ -1212,4 +1217,76 @@ function renderWorkoutSummary(result) {
       }
     )
   );
+}
+
+// Free workout UI
+async function beginFreeWorkout() {
+  if (WorkoutModule.busy) return;
+  WorkoutModule.busy = true;
+  try {
+    WorkoutModule.state = await api("startFreeWorkout");
+    LifeOS.activeWorkout = WorkoutModule.state.workout;
+    renderActiveWorkout();
+    showScreen("workout-active");
+  } catch(e) { alert(e.message + ". Открой тренировки повторно."); }
+  finally { WorkoutModule.busy = false; }
+}
+async function openFreePicker() {
+  if (WorkoutModule.busy || WorkoutModule.state?.mode !== "free") return;
+  WorkoutModule.busy = true;
+  const content = wContent("workout-active-content");
+  try {
+    const items = await api("getExercises", {query:""});
+    const existing = new Set(WorkoutModule.state.exercises.map(e=>e.exercise_id));
+    const available = items.filter(e=>["weight_reps","reps"].includes(e.tracking_type) && !existing.has(e.exercise_id));
+    content.replaceChildren();
+    content.append(wElement("div","workout-title","Добавить упражнение"), wButton("Назад к тренировке",renderActiveWorkout,"secondary"));
+    const search = wElement("input","workout-input"); search.placeholder="Поиск упражнения"; search.type="search";
+    const list = wElement("div","workout-list");
+    const normalize = v=>String(v||"").toLowerCase().replace(/ё/g,"е").trim();
+    const draw = ()=>{
+      list.replaceChildren();
+      const matches=available.filter(e=>normalize([e.name,e.muscle_group,typeof exerciseLabel === "function" ? exerciseLabel(e.muscle_group):""].join(" ")).includes(normalize(search.value)));
+      if(!matches.length) list.appendChild(wElement("div","workout-empty","Нет подходящих упражнений"));
+      matches.forEach(e=>{const b=wButton("",()=>renderFreeOptions(e),"secondary"); b.style.textAlign="left"; b.appendChild(wExerciseHeader(e,48)); list.appendChild(b);});
+    };
+    search.oninput=draw; content.append(search,list); draw();
+  } catch(e) { alert(e.message); renderActiveWorkout(); }
+  finally { WorkoutModule.busy=false; }
+}
+function renderFreeOptions(exercise) {
+  if(WorkoutModule.busy) return;
+  const content=wContent("workout-active-content"); content.replaceChildren();
+  const form=wElement("form","workout-card"); form.appendChild(wExerciseHeader(exercise,72));
+  const grid=wElement("div","workout-grid");
+  const sets=wNumberField("Подходы",3,1,20), min=wNumberField("Повторения от",8,1,100), max=wNumberField("Повторения до",12,1,100), weight=wNumberField("Вес, кг",0,0,1000,"any"), rest=wNumberField("Отдых, сек",Number(exercise.default_rest_sec ?? 120),0,3600);
+  if(exercise.tracking_type==="reps") {weight.field.hidden=true;weight.input.disabled=true;}
+  grid.append(sets.field,min.field,max.field,weight.field,rest.field);
+  const save=wElement("button","workout-primary","Добавить"); save.type="submit";
+  const error=wElement("div","workout-error"); form.append(grid,save,error);
+  form.onsubmit=async ev=>{
+    ev.preventDefault(); if(WorkoutModule.busy)return;
+    if(Number(min.input.value)>Number(max.input.value)){error.textContent="Проверь диапазон повторений";return;}
+    WorkoutModule.busy=true;save.disabled=true;
+    try {
+      WorkoutModule.state=await api("addFreeExercise",{workoutId:WorkoutModule.state.workout.workout_id,exerciseId:exercise.exercise_id,options:{sets:Number(sets.input.value),repMin:Number(min.input.value),repMax:Number(max.input.value),weight:Number(weight.input.value),rest:Number(rest.input.value)}});
+      renderActiveWorkout();
+    } catch(e){error.textContent=e.message;save.disabled=false;}
+    finally{WorkoutModule.busy=false;}
+  };
+  content.append(form,wButton("Назад к выбору",openFreePicker,"secondary"),wButton("К тренировке",renderActiveWorkout,"secondary"));
+}
+async function removeFreePlan(planExerciseId) {
+  if(WorkoutModule.busy || !confirm("Удалить упражнение?"))return;
+  WorkoutModule.busy=true;
+  try{WorkoutModule.state=await api("removeFreeExercise",{workoutId:WorkoutModule.state.workout.workout_id,planExerciseId});renderActiveWorkout();}
+  catch(e){alert(e.message);}
+  finally{WorkoutModule.busy=false;}
+}
+async function cancelFreeSession() {
+  if(WorkoutModule.busy || !confirm("Отменить пустую тренировку?"))return;
+  WorkoutModule.busy=true;
+  try{await api("cancelFreeWorkout",{workoutId:WorkoutModule.state.workout.workout_id});WorkoutModule.state=null;LifeOS.activeWorkout=null;wStopElapsed();LifeOS.navigation=["home"];showScreen("training",false);refreshTrainingDashboard();}
+  catch(e){alert(e.message);}
+  finally{WorkoutModule.busy=false;}
 }
