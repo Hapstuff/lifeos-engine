@@ -6,7 +6,7 @@ const API_URL =
 const telegram = window.Telegram?.WebApp;
 
 const LifeOS = {
-  version: "1.8.0-dev3",
+  version: "1.8.0-dev4",
   user: null,
   profile: null,
   programs: [],
@@ -60,6 +60,7 @@ async function api(action, data = {}) {
     }
 
     setTimeout(() => refreshCharacterHome(), 500);
+    if (typeof refreshStreakHome === "function") refreshStreakHome();
   }
 
   return result.data;
@@ -264,6 +265,7 @@ function showScreen(screenName, saveHistory = true) {
   target.classList.add("active");
 
   LifeOS.currentScreen = screenName;
+  if (screenName === "home" && typeof refreshStreakHome === "function") refreshStreakHome();
 
   window.scrollTo(0, 0);
 
@@ -636,6 +638,7 @@ async function initializeLifeOS() {
     await loadProfile();
 
     LifeOS.initialized = true;
+    if (typeof refreshStreakHome === "function") refreshStreakHome();
 
     setAppStatus("LifeOS Online");
 
@@ -645,7 +648,7 @@ async function initializeLifeOS() {
       "#screen-home .footer"
     );
 
-    LifeOS.version = "1.8.0-dev3";
+    LifeOS.version = "1.8.0-dev4";
     if (footer) {
       footer.textContent =
         "LifeOS Engine • v" + LifeOS.version;
