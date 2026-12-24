@@ -375,7 +375,7 @@
 
   <link rel="stylesheet" href="workout.css?v=1.0.0">
   <link rel="stylesheet" href="settings.css?v=1.0.0">
-  <link rel="stylesheet" href="streak.css?v=1.1.0">
+  <link rel="stylesheet" href="streak.css?v=1.2.0">
 </head>
 
 <body>
@@ -764,7 +764,7 @@
 <button class="refresh-button" onclick="openStreakCalendar()">📅 Календарь активности →</button>
 <div id="streak-content" hidden>
 <div class="streak-card streak-hero"><div class="streak-note">ТЕКУЩАЯ СЕРИЯ</div><div id="streak-flame" class="streak-flame">🔥</div><div id="streak-current" class="streak-big"></div><div class="streak-row"><span>Лучшая серия</span><strong id="streak-best"></strong></div></div>
-<div class="streak-card"><div class="streak-row"><strong>Недельная цель</strong><strong id="streak-count"></strong></div><div id="streak-period" class="streak-note"></div><div class="streak-track"><div id="streak-fill"></div></div><div id="streak-days"></div><div id="streak-caption" class="streak-note"></div><div id="streak-pending" class="streak-note"></div><p class="streak-note">Настройка цели появится на этапе 27.8.</p></div>
+<div class="streak-card"><div class="streak-row"><strong>Недельная цель</strong><strong id="streak-count"></strong></div><div id="streak-period" class="streak-note"></div><div class="streak-track"><div id="streak-fill"></div></div><div id="streak-days"></div><div id="streak-caption" class="streak-note"></div><div id="streak-pending" class="streak-note"></div><button class="refresh-button" onclick="openStreakGoal()">Настроить недельную цель →</button></div>
 <div class="streak-card"><strong>Следующая награда</strong><p id="streak-reward">Загрузка...</p><div id="streak-reward-progress" class="streak-note"></div></div>
 </div><button class="refresh-button" onclick="refreshDiscipline()">↻ Обновить</button>
 </section>
@@ -775,10 +775,20 @@
 <p class="sc-note">Оранжевый — день с тренировкой. × — количество тренировок. Рамка — сегодня.</p>
 <p id="streak-calendar-message" role="status" class="sc-note"></p><div id="streak-calendar-list"></div>
 </section>
+<section id="screen-streak-goal" class="screen">
+<header class="page-header"><button class="back-button" onclick="goBack()" aria-label="Назад">‹</button><div class="page-title">Недельная цель</div></header>
+<p id="sg-message" role="status" aria-live="polite"></p>
+<form id="sg-form" hidden>
+<div class="sg-card"><p id="sg-current"></p><p id="sg-pending"></p></div>
+<div class="sg-card"><strong>Тренировок в неделю</strong><div id="sg-options" class="sg-options" role="group" aria-label="Количество тренировок"></div><p id="sg-effective"></p></div>
+<div class="sg-card">Учитываются только завершённые тренировки. Дополнительные тренировки не переносятся. Изменение цели не обнуляет серию.</div>
+<button id="sg-save" class="refresh-button" type="submit" disabled>Сохранить цель</button>
+</form><button class="refresh-button" onclick="refreshStreakGoal()">↻ Обновить</button>
+</section>
 </main>
 
 <script src="exercise-icons.js?v=2.2.0"></script>
-<script src="app.js?v=1.8.0-dev2"></script>
+<script src="app.js?v=1.8.0-dev3"></script>
 <script src="exercises.js?v=2.0.0"></script>
 <script src="programs.js?v=2.2.0"></script>
 <script src="workout.js?v=2.5.0"></script>
@@ -790,6 +800,6 @@
 <script src="engine.js?v=1.5.1"></script>
 
 <script src="settings.js?v=1.2.0"></script>
-<script src="streak.js?v=1.1.0"></script>
+<script src="streak.js?v=1.2.0"></script>
 </body>
 </html>
