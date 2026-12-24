@@ -375,6 +375,7 @@
 
   <link rel="stylesheet" href="workout.css?v=1.0.0">
   <link rel="stylesheet" href="settings.css?v=1.0.0">
+  <link rel="stylesheet" href="streak.css?v=1.0.0">
 </head>
 
 <body>
@@ -583,6 +584,7 @@
       <div id="training-week" class="training-week-grid"></div>
     </div>
 
+    <button class="refresh-button" onclick="openTrainingSection('discipline')">🔥 Дисциплина →</button>
     <div class="section-title">
       СТАТИСТИКА ЗА 7 ДНЕЙ
     </div>
@@ -756,10 +758,19 @@
 <button type="button" class="workout-finish" id="account-export-download">Получить Excel в Telegram</button>
 <button type="button" class="workout-primary" id="account-export-save" hidden style="margin-bottom:16px">Открыть чат с ботом</button>
 </form></section>
+<section id="screen-discipline" class="screen">
+<header class="page-header"><button class="back-button" onclick="goBack()" aria-label="Назад">‹</button><div class="page-title">Дисциплина</div></header>
+<p id="streak-message" role="status"></p>
+<div id="streak-content" hidden>
+<div class="streak-card streak-hero"><div class="streak-note">ТЕКУЩАЯ СЕРИЯ</div><div id="streak-flame" class="streak-flame">🔥</div><div id="streak-current" class="streak-big"></div><div class="streak-row"><span>Лучшая серия</span><strong id="streak-best"></strong></div></div>
+<div class="streak-card"><div class="streak-row"><strong>Недельная цель</strong><strong id="streak-count"></strong></div><div id="streak-period" class="streak-note"></div><div class="streak-track"><div id="streak-fill"></div></div><div id="streak-days"></div><div id="streak-caption" class="streak-note"></div><div id="streak-pending" class="streak-note"></div><p class="streak-note">Настройка цели появится на этапе 27.8.</p></div>
+<div class="streak-card"><strong>Следующая награда</strong><p id="streak-reward">Загрузка...</p><div id="streak-reward-progress" class="streak-note"></div></div>
+</div><button class="refresh-button" onclick="refreshDiscipline()">↻ Обновить</button>
+</section>
 </main>
 
 <script src="exercise-icons.js?v=2.2.0"></script>
-<script src="app.js?v=1.7.1"></script>
+<script src="app.js?v=1.8.0-dev1"></script>
 <script src="exercises.js?v=2.0.0"></script>
 <script src="programs.js?v=2.2.0"></script>
 <script src="workout.js?v=2.5.0"></script>
@@ -771,5 +782,6 @@
 <script src="engine.js?v=1.5.1"></script>
 
 <script src="settings.js?v=1.2.0"></script>
+<script src="streak.js?v=1.0.0"></script>
 </body>
 </html>
