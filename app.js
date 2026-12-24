@@ -6,7 +6,7 @@ const API_URL =
 const telegram = window.Telegram?.WebApp;
 
 const LifeOS = {
-  version: "1.8.0-dev2",
+  version: "1.8.0-dev3",
   user: null,
   profile: null,
   programs: [],
@@ -299,6 +299,7 @@ function goBack() {
 
   showScreen(previous, false);
   if (previous === "training") refreshTrainingDashboard();
+  if (previous === "discipline" && typeof refreshDiscipline === "function") refreshDiscipline();
 }
 
 function updateBackButton() {
@@ -644,7 +645,7 @@ async function initializeLifeOS() {
       "#screen-home .footer"
     );
 
-    LifeOS.version = "1.8.0-dev2";
+    LifeOS.version = "1.8.0-dev3";
     if (footer) {
       footer.textContent =
         "LifeOS Engine • v" + LifeOS.version;
