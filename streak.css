@@ -33,7 +33,7 @@
 .sg-options button[aria-pressed=true]{background:#c2410c;border-color:#fb923c;color:white;}
 #screen-streak-goal button:disabled{opacity:.5;cursor:default;}
 
-.streak-home{display:flex;align-items:center;gap:14px;width:100%;padding:16px;margin:0 0 12px;border:1px solid #9a3412;border-radius:18px;background:var(--card);color:var(--text);text-align:left;}
+.streak-home{appearance:none;-webkit-appearance:none;box-sizing:border-box;font:inherit;cursor:pointer;min-height:100px;display:flex;align-items:center;gap:14px;width:100%;padding:16px;margin:0 0 12px;border:1px solid #9a3412;border-radius:18px;background:var(--card);color:var(--text);text-align:left;}
 .sh-flame{font-size:32px;flex-shrink:0}.sh-flame.inactive{filter:grayscale(1)}
 .sh-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px;overflow-wrap:anywhere}.sh-info strong{font-size:17px}.sh-info #sh-series{font-weight:700;color:#fb923c}.sh-info #sh-caption{font-size:12px;color:var(--muted)}
 .sh-track{display:block;height:6px;border-radius:8px;background:var(--border);overflow:hidden}.sh-track #sh-fill{display:block;height:100%;width:0;background:#f97316;border-radius:8px}.sh-track #sh-fill.met{background:#22c55e}
