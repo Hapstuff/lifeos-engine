@@ -383,6 +383,7 @@
   <link rel="stylesheet" href="workout.css?v=1.0.0">
   <link rel="stylesheet" href="settings.css?v=1.0.0">
   <link rel="stylesheet" href="streak.css?v=1.3.1">
+<link rel="stylesheet" href="friends.css?v=1.0.0">
 </head>
 
 <body>
@@ -472,6 +473,7 @@
       <span aria-hidden="true">›</span>
     </button>
 
+    <button type="button" class="fr-home" onclick="openFriends()"><span aria-hidden="true">👥</span><span><strong>Друзья</strong><small>Профили, заявки и поиск</small></span></button>
     <div class="section-title">
       МОДУЛИ LIFEOS
     </div>
@@ -800,8 +802,14 @@
 </section>
 </main>
 
+<section id="screen-friends" class="screen">
+<header class="page-header"><button class="back-button" onclick="goBack()" aria-label="Назад">‹</button><div class="page-title">Друзья</div></header>
+<div class="fr-own"><strong id="fr-name"></strong><p id="fr-id"></p><button class="fr-button" id="fr-copy" type="button">Копировать LifeOS ID</button></div>
+<div class="fr-tabs"><button type="button" class="fr-button" data-fr-tab="friends" onclick="frSelect('friends')">Друзья</button><button type="button" class="fr-button" data-fr-tab="requests" onclick="frSelect('requests')">Заявки</button><button type="button" class="fr-button" data-fr-tab="search" onclick="frSelect('search')">Поиск</button><button type="button" class="fr-button" data-fr-tab="privacy" onclick="frSelect('privacy')">Приватность</button><button type="button" class="fr-button" data-fr-tab="blocks" onclick="frSelect('blocks')">Блокировки</button><button class="fr-button" type="button" onclick="frSelect(FriendsUI.tab)">Обновить</button></div>
+<form id="fr-search" class="fr-search" onsubmit="frSearch(event)" hidden><input id="fr-query" aria-label="Имя или LifeOS ID" placeholder="Имя или LifeOS ID" maxlength="100" minlength="2" required><button class="fr-button" type="submit">Найти</button></form>
+<p id="fr-status" role="status" aria-live="polite"></p><div id="fr-list"></div></section>
 <script src="exercise-icons.js?v=2.2.0"></script>
-<script src="app.js?v=1.8.0"></script>
+<script src="app.js?v=1.9.0-dev1"></script>
 <script src="exercises.js?v=2.0.0"></script>
 <script src="programs.js?v=2.2.0"></script>
 <script src="workout.js?v=2.5.0"></script>
@@ -814,5 +822,6 @@
 
 <script src="settings.js?v=1.2.0"></script>
 <script src="streak.js?v=1.3.0"></script>
+<script src="friends.js?v=1.0.0"></script>
 </body>
 </html>
