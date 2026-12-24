@@ -6,7 +6,7 @@ const API_URL =
 const telegram = window.Telegram?.WebApp;
 
 const LifeOS = {
-  version: "1.9.0-dev2",
+  version: "1.9.0-dev3",
   user: null,
   profile: null,
   programs: [],
@@ -652,7 +652,7 @@ async function initializeLifeOS() {
       "#screen-home .footer"
     );
 
-    LifeOS.version = "1.9.0-dev2";
+    LifeOS.version = "1.9.0-dev3";
     if (footer) {
       footer.textContent =
         "LifeOS Engine • v" + LifeOS.version;
