@@ -48,3 +48,47 @@ async function refreshDiscipline() {
     } catch(e) {if(request===streakRequest)setText('streak-reward','Награды недоступны');}
   } catch(e) {if(request===streakRequest)message.textContent=e.message;}
 }
+
+
+// Activity Calendar v1.0
+let streakCalendarRequest = 0;
+async function openStreakCalendar() {
+  if (!LifeOS.initialized) return;
+  showScreen('streak-calendar');
+  await refreshStreakCalendar();
+}
+async function refreshStreakCalendar() {
+  const request = ++streakCalendarRequest;
+  const weeks = Number(document.getElementById('streak-calendar-range').value);
+  const list = document.getElementById('streak-calendar-list');
+  const message = document.getElementById('streak-calendar-message');
+  list.replaceChildren(); message.textContent = 'Загрузка календаря...';
+  try {
+    const result = await api('getStreakCalendar', {weeks});
+    if (request !== streakCalendarRequest || LifeOS.currentScreen !== 'streak-calendar') return;
+    if (!Array.isArray(result.weeks)) throw new Error('Календарь недоступен');
+    const labels = {success:'Цель выполнена',missed:'Цель не выполнена',no_goal:'Без цели',current:'Текущая неделя',pending:'Ожидает закрытия'};
+    const make = (tag, cls, text) => { const el=document.createElement(tag); el.className=cls; if(text!==undefined)el.textContent=text; return el; };
+    const fragment = document.createDocumentFragment();
+    const totals = result.weeks.reduce((a,w)=>{a.workouts+=w.completedWorkouts; if(w.status==='success')a.success++; if(w.status==='missed')a.missed++; return a;},{workouts:0,success:0,missed:0});
+    message.textContent = `Тренировок: ${totals.workouts} · Успешных недель: ${totals.success} · Пропущено: ${totals.missed}`;
+    [...result.weeks].reverse().forEach(w=>{
+      const card=make('article','sc-week');
+      const heading=make('div','sc-heading');
+      heading.append(make('strong','',streakDateLabel(w.weekStart)+' — '+streakDateLabel(w.weekEnd)+' '+w.weekEnd.slice(0,4)),make('span','sc-status '+(Object.hasOwn(labels,w.status)?w.status:''),labels[w.status]||'Нет статуса'));
+      card.append(heading,make('p','sc-note',w.weeklyTarget===null?`Тренировок: ${w.completedWorkouts}`:`Тренировок: ${w.completedWorkouts} / ${w.weeklyTarget}`));
+      const grid=make('div','sc-grid');
+      w.days.forEach((d,i)=>{
+        const cell=make('div','sc-cell');
+        const tile=make('div','sc-tile',String(Number(d.date.slice(-2))));
+        if(d.completedWorkouts){tile.classList.add('done');tile.append(make('small','', '×'+d.completedWorkouts));}
+        if(d.isFuture)tile.classList.add('future');
+        if(d.date===result.today)tile.classList.add('today');
+        tile.setAttribute('aria-label',d.date+': '+d.completedWorkouts+' тренировок'+(d.isFuture?' (будущий день)':''));
+        cell.append(make('span','',['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i]),tile);grid.append(cell);
+      });
+      card.append(grid);fragment.append(card);
+    });
+    list.append(fragment);
+  } catch(e) {if(request===streakCalendarRequest && LifeOS.currentScreen==='streak-calendar')message.textContent=e.message;}
+}
