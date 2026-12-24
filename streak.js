@@ -92,3 +92,29 @@ async function refreshStreakCalendar() {
     list.append(fragment);
   } catch(e) {if(request===streakCalendarRequest && LifeOS.currentScreen==='streak-calendar')message.textContent=e.message;}
 }
+
+// Weekly Goal Settings v1.0
+const streakGoalUI={request:0,busy:false,status:null,selected:null};
+function sgRender(){
+ const s=streakGoalUI, grid=document.getElementById('sg-options');grid.replaceChildren();
+ for(let n=1;n<=7;n++){const b=document.createElement('button');b.type='button';b.textContent=n;b.disabled=s.busy;b.setAttribute('aria-pressed',String(s.selected===n));b.onclick=()=>{s.selected=n;sgRender();};grid.append(b);}
+ document.getElementById('sg-save').disabled=s.busy||s.selected===null;
+}
+async function openStreakGoal(){if(!LifeOS.initialized||streakGoalUI.busy)return;showScreen('streak-goal');await refreshStreakGoal();}
+async function refreshStreakGoal(){
+ const s=streakGoalUI;if(s.busy)return;const req=++s.request,form=document.getElementById('sg-form');form.hidden=true;s.status=null;s.selected=null;setText('sg-message','Загрузка цели...');
+ try{const status=await api('getStreakStatus');if(req!==s.request||LifeOS.currentScreen!=='streak-goal')return;
+ s.status=status;s.selected=status.pendingGoal?.weeklyTarget??status.weeklyTarget??null;
+ setText('sg-current',status.weeklyTarget===null?'Действующая цель не установлена':'Действующая цель: '+status.weeklyTarget);
+ setText('sg-pending',status.pendingGoal?'Запланировано: '+status.pendingGoal.weeklyTarget+' с '+streakDateLabel(status.pendingGoal.effectiveFrom):'Запланированной цели нет');
+ setText('sg-effective',status.weeklyTarget===null&&!status.pendingGoal?'Первая цель действует с понедельника: сегодня, если сегодня понедельник, иначе со следующего.':'Изменение вступает в силу со следующего понедельника.');
+ sgRender();form.hidden=false;setText('sg-message','');
+ }catch(e){if(req===s.request)setText('sg-message',e.message);}
+}
+async function saveStreakGoal(e){e.preventDefault();const s=streakGoalUI;if(s.busy||!s.status||!Number.isInteger(s.selected)||s.selected<1||s.selected>7)return;
+ const target=s.selected;if(!confirm('Сохранить цель: '+target+' тренировок в неделю?'))return;
+ s.busy=true;sgRender();setText('sg-message','Сохранение...');let result;
+ try{result=await api('setStreakGoal',{weeklyTarget:target});}catch(e){setText('sg-message',e.message);return;}finally{s.busy=false;sgRender();}
+ if(LifeOS.currentScreen==='streak-goal'){await refreshStreakGoal();setText('sg-message','Цель сохранена: '+result.weeklyTarget+' · с '+streakDateLabel(result.effectiveFrom));}
+}
+document.addEventListener('DOMContentLoaded',()=>document.getElementById('sg-form').addEventListener('submit',saveStreakGoal));
