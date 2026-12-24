@@ -1,4 +1,4 @@
-// LifeOS Discipline UI v1.0
+// LifeOS Discipline UI v1.3
 let streakRequest = 0;
 function streakWeeksLabel(n) {
   return n + ' ' + (n%100>=11 && n%100<=14 ? 'недель' : n%10===1 ? 'неделя' : [2,3,4].includes(n%10) ? 'недели' : 'недель');
@@ -118,3 +118,24 @@ async function saveStreakGoal(e){e.preventDefault();const s=streakGoalUI;if(s.bu
  if(LifeOS.currentScreen==='streak-goal'){await refreshStreakGoal();setText('sg-message','Цель сохранена: '+result.weeklyTarget+' · с '+streakDateLabel(result.effectiveFrom));}
 }
 document.addEventListener('DOMContentLoaded',()=>document.getElementById('sg-form').addEventListener('submit',saveStreakGoal));
+
+// Home integration v1.0
+let streakHomeRequest = 0;
+function streakHomeModel(s) {
+  const target=s.weeklyTarget, actual=s.completedWorkouts;
+  if (!Number.isInteger(s.currentStreak)||s.currentStreak<0||!Number.isInteger(actual)||actual<0||!(target===null||(Number.isInteger(target)&&target>=1&&target<=7))) throw new Error('Некорректный статус');
+  return {series:streakWeeksLabel(s.currentStreak),active:s.currentStreak>0,met:target!==null&&actual>=target,percent:target?Math.min(100,actual/target*100):0,caption:target!==null?`${actual} / ${target} тренировок${actual>=target?' · цель выполнена':''}`:s.pendingGoal?`Цель: ${s.pendingGoal.weeklyTarget} · с ${streakDateLabel(s.pendingGoal.effectiveFrom)}`:'Установи недельную цель'};
+}
+async function refreshStreakHome(){
+  if(!LifeOS.initialized||!document.getElementById('sh-series'))return;
+  const request=++streakHomeRequest;
+  const fill=document.getElementById('sh-fill'),flame=document.getElementById('sh-flame');
+  setText('sh-series','Загрузка...');setText('sh-caption','');fill.style.width='0%';fill.classList.remove('met');flame.classList.add('inactive');
+  try{
+    const model=streakHomeModel(await api('getStreakStatus'));
+    if(request!==streakHomeRequest)return;
+    setText('sh-series',model.series);setText('sh-caption',model.caption);
+    flame.classList.toggle('inactive',!model.active);fill.style.width=model.percent+'%';fill.classList.toggle('met',model.met);
+  }catch(e){if(request===streakHomeRequest){setText('sh-series','Статус недоступен');setText('sh-caption','Открой дисциплину для повторной загрузки');}}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&LifeOS.currentScreen==='home')refreshStreakHome();});
