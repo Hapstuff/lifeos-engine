@@ -13,3 +13,13 @@
 #streak-days .today{border-color:#fb923c}
 #streak-days .future{opacity:.5}
 #screen-discipline .streak-note{font-size:12px;color:var(--muted);line-height:1.6}
+
+#screen-streak-calendar .sc-week{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;margin:12px 0}
+.sc-heading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.sc-status,.sc-note{font-size:12px;color:var(--muted)}
+.sc-status.success{color:#4ade80}.sc-status.missed{color:#fca5a5}.sc-status.current{color:#fdba74}
+.sc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.sc-cell{font-size:11px;color:var(--muted);min-width:0}
+.sc-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:42px;border:1px solid transparent;border-radius:8px;background:var(--bg);margin-top:5px;color:var(--text);font-size:13px}
+.sc-tile.done{background:#9a3412;color:white}.sc-tile.today{border-color:#fb923c}.sc-tile.future{opacity:.45}.sc-tile small{font-size:10px}
+#streak-calendar-range{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px;max-width:100%}
