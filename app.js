@@ -6,7 +6,7 @@ const API_URL =
 const telegram = window.Telegram?.WebApp;
 
 const LifeOS = {
-  version: "1.7.1",
+  version: "1.8.0-dev1",
   user: null,
   profile: null,
   programs: [],
@@ -375,6 +375,8 @@ async function openTrainingSection(section) {
 
   if (openingModule) return;
 
+  if (section === "discipline") { await openDiscipline(); return; }
+
   const modules = {
 
     exercises: {
@@ -642,7 +644,7 @@ async function initializeLifeOS() {
       "#screen-home .footer"
     );
 
-    LifeOS.version = "1.7.1";
+    LifeOS.version = "1.8.0-dev1";
     if (footer) {
       footer.textContent =
         "LifeOS Engine • v" + LifeOS.version;
