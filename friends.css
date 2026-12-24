@@ -3,3 +3,6 @@
 #fp-content{overflow-wrap:anywhere} .fp-line{display:flex;justify-content:space-between;gap:12px;padding:8px 0}.fp-line strong{text-align:right}.fp-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0}.fp-calendar small{text-align:center}.fp-day{background:#334155;border-radius:6px;padding:8px 0;text-align:center;cursor:pointer;font-size:12px}.fp-active{background:#166534;color:#dcfce7}.fp-today{outline:2px solid #818cf8;outline-offset:-2px}.fp-workout,.fp-record{border-top:1px solid #475569;padding:12px 0}.fp-workout summary{cursor:pointer}.fp-workout p{font-size:13px;color:#cbd5e1}.fp-record strong{display:block}#fp-content progress{width:100%;accent-color:#818cf8}#fp-status{color:#cbd5e1}
 
 .fc-row{padding:10px 0;border-bottom:1px solid rgba(128,128,128,.25)}.fc-values{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:5px}.fc-lead{color:#22c55e}
+
+.sn-unread{border-left:3px solid #818cf8;}
+#sn-status{overflow-wrap:anywhere;}
