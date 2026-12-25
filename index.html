@@ -386,6 +386,7 @@
 <link rel="stylesheet" href="friends.css?v=1.3.0">
 <link rel="stylesheet" href="skills.css?v=1.0.0">
 <link rel="stylesheet" href="character.css?v=2.0.0">
+<link rel="stylesheet" href="design-system.css?v=1.0.0">
 </head>
 
 <body>
@@ -394,175 +395,12 @@
 
   <!-- ГЛАВНЫЙ ЭКРАН -->
 
-  <section id="screen-home"
-           class="screen active">
+  <section id="screen-home" class="screen active">
+<header class="home-header"><div><div class="logo">LifeOS</div><div class="subtitle">YOUR LIFE. YOUR SYSTEM.</div></div><div class="home-tools"><button type="button" aria-label="Уведомления" onclick="openNotifications()"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="home-unread-badge" hidden></span><span id="social-home-unread" class="home-sr" aria-live="polite"></span></button><button type="button" aria-label="Настройки" onclick="openAccountSettings()"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m9 3 6 0 1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z"/></svg></button></div></header>
+<button type="button" class="profile home-profile" onclick="openModule('Character')"><span class="home-profile-top"><svg class="home-shield" viewBox="0 0 70 80" aria-hidden="true"><path d="M35 3 L65 16 V40 Q65 62 35 77 Q5 62 5 40 V16 Z" fill="currentColor" fill-opacity=".08" stroke="currentColor"/><path d="M35 11 L57 21 V40 Q57 57 35 68 Q13 57 13 40 V21 Z" fill="none" stroke="currentColor" opacity=".5"/><text id="home-rank-letter" x="35" y="49" font-size="29" font-weight="600" fill="currentColor" text-anchor="middle">—</text></svg><span class="home-person"><span id="username">Загрузка профиля…</span><span id="development-home-rank">Ранг —</span><span class="level-row"><strong>Уровень —</strong><span class="muted">Загрузка XP…</span></span></span><span class="home-chevron">›</span></span><span class="home-xp-label">Опыт персонажа</span><span class="progress"><span class="progress-fill" style="width:0%"></span></span></button><div id="app-status" role="status">Подключение…</div>
+<button type="button" class="streak-home" onclick="openDiscipline()"><span id="sh-flame" class="sh-flame inactive"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c2 6 7 8 7 13a7 7 0 0 1-14 0c0-3 2-5 4-7 0 4 2 5 3 5 2-4 1-7 0-11Z"/></svg></span><span class="sh-info"><strong>Дисциплина</strong><span id="sh-series">Загрузка…</span><span id="sh-caption" aria-live="polite"></span><span class="sh-track"><span id="sh-fill"></span></span></span><span class="home-chevron">›</span></button><div class="section-title">МОДУЛИ LIFEOS</div><div class="modules"><button type="button" class="module" onclick="openModule('Training')"><span class="module-icon" style="color:#818cf8"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16M18 4v16M2 8v8M22 8v8M6 12h12M2 12h4M18 12h4"/></svg></span><span class="module-name">Training</span><span class="module-description">Тренировки</span></button><button type="button" class="module" onclick="openModule('Finance')"><span class="module-icon" style="color:#eab308"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M21 10h-6v5h6M3 5l14-3v3"/></svg></span><span class="module-name">Finance</span><span class="module-description">Финансы</span></button><button type="button" class="module" onclick="openModule('Goals')"><span class="module-icon" style="color:#f87171"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span class="module-name">Goals</span><span class="module-description">Цели и планы</span></button><button type="button" class="module" onclick="openModule('Habits')"><span class="module-icon" style="color:#fb923c"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg></span><span class="module-name">Habits</span><span class="module-description">Привычки</span></button><button type="button" class="module" onclick="openModule('Health')"><span class="module-icon" style="color:#4ade80"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5c-3-3-6-1-8 1-2-2-5-4-8-1-5 5 1 11 8 16 7-5 13-11 8-16Z M3 12h5l2-4 3 8 2-4h6"/></svg></span><span class="module-name">Health</span><span class="module-description">Здоровье</span></button><button type="button" class="module" onclick="openFriends()"><span class="module-icon" style="color:#38bdf8"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M17 4a3 3 0 0 1 0 6M22 21v-3a6 6 0 0 0-4-5"/></svg></span><span class="module-name">Social</span><span class="module-description" id="social-home-count">Друзья</span></button></div><div class="footer">LifeOS v1.10.0-dev4</div></section>
 
-    <header class="header">
-
-      <div class="logo">LifeOS</div>
-
-      <div class="subtitle">
-        PERSONAL OPERATING SYSTEM
-      </div>
-
-    </header>
-
-    <div class="profile">
-
-      <div id="username">
-        Загрузка профиля...
-      </div>
-
-      <div id="app-status">
-        Подключение...
-      </div>
-
-      <div id="development-home-rank" role="status">Ранг —</div>
-      <div id="development-home-attrs" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0"></div>
-      <div class="level-row">
-
-        <strong>Уровень —</strong>
-
-        <span class="muted">
-          Загрузка XP...
-        </span>
-
-      </div>
-
-      <div class="progress">
-
-        <div class="progress-fill"
-             style="width: 0%">
-        </div>
-
-      </div>
-
-      <button class="character-link"
-              onclick="openModule('Character')">
-        👤 Профиль персонажа →
-      </button>
-      <button type="button" class="character-link sk-home-link" onclick="openSkills()">⚡ Навыки →</button>
-      <div id="development-home-skills" class="muted"></div>
-
-    </div>
-
-    <!-- QUEST CENTER -->
-
-    <button class="quest-home"
-            onclick="openModule('Quests')">
-
-      <div class="quest-home-icon">📜</div>
-
-      <div class="quest-home-info">
-
-        <div class="quest-home-title">
-          Quest Center
-        </div>
-
-        <div class="quest-home-description"
-             id="quest-home-progress">
-          Загрузка заданий...
-        </div>
-
-      </div>
-
-      <div class="quest-home-reward"
-           id="quest-home-xp">
-        — XP
-      </div>
-
-    </button>
-
-    <button type="button" class="streak-home" onclick="openDiscipline()">
-      <span id="sh-flame" class="sh-flame inactive" aria-hidden="true">🔥</span>
-      <span class="sh-info"><strong>Дисциплина</strong><span id="sh-series">Загрузка...</span><span id="sh-caption" aria-live="polite"></span><span class="sh-track" aria-hidden="true"><span id="sh-fill"></span></span></span>
-      <span aria-hidden="true">›</span>
-    </button>
-
-    <button type="button" class="fr-home" onclick="openFriends()"><span aria-hidden="true">👥</span><span><strong>Друзья</strong><small id="social-home-count">Профили, заявки и поиск</small></span></button><button type="button" class="fr-home" onclick="openNotifications()"><span>🔔</span><span><strong>Уведомления</strong><small id="social-home-unread">—</small></span></button>
-    <div class="section-title">
-      МОДУЛИ LIFEOS
-    </div>
-
-    <div class="modules">
-
-      <button class="module"
-              onclick="openModule('Training')">
-
-        <div class="module-icon">🏋️</div>
-        <div class="module-name">Training</div>
-        <div class="module-description">
-          Тренировки и физический прогресс
-        </div>
-
-      </button>
-
-      <button class="module"
-              onclick="openModule('Finance')">
-
-        <div class="module-icon">💰</div>
-        <div class="module-name">Finance</div>
-        <div class="module-description">
-          Финансы и капитал
-        </div>
-
-      </button>
-
-      <button class="module"
-              onclick="openModule('Goals')">
-
-        <div class="module-icon">🎯</div>
-        <div class="module-name">Goals</div>
-        <div class="module-description">
-          Цели и планы
-        </div>
-
-      </button>
-
-      <button class="module"
-              onclick="openModule('Habits')">
-
-        <div class="module-icon">⚡</div>
-        <div class="module-name">Habits</div>
-        <div class="module-description">
-          Привычки и дисциплина
-        </div>
-
-      </button>
-
-      <button class="module"
-              onclick="openModule('Character')">
-
-        <div class="module-icon">👤</div>
-        <div class="module-name">Character</div>
-        <div class="module-description">
-          Уровень, опыт и достижения
-        </div>
-
-      </button>
-
-      <button class="module"
-              onclick="openModule('Analytics')">
-
-        <div class="module-icon">📊</div>
-        <div class="module-name">Analytics</div>
-        <div class="module-description">
-          Общая статистика жизни
-        </div>
-
-      </button>
-
-    </div>
-
-    <button class="account-action" onclick="openAccountSettings()">⚙️ Настройки аккаунта<small>Экспорт и данные</small></button>
-    <div class="footer">
-      LifeOS Engine • Загрузка версии...
-    </div>
-
-  </section>
-
-
-  <!-- TRAINING -->
+<!-- TRAINING -->
 
   <section id="screen-training"
            class="screen">
@@ -818,7 +656,7 @@
 <section id="screen-notifications" class="screen"><header class="page-header"><button class="back-button" onclick="goBack()">‹</button><div class="page-title">Уведомления</div></header><div class="fr-actions"><button class="fr-button" onclick="loadNotifications()">Обновить</button><button class="fr-button" onclick="readAllNotifications()">Прочитать все</button></div><p id="sn-status" role="status"></p><div id="sn-list"></div></section>
 <section id="screen-friend-profile" class="screen"><header class="page-header"><button class="back-button" onclick="goBack()" aria-label="Назад">‹</button><div class="page-title">Профиль друга</div></header><button type="button" class="fr-button" onclick="fpLoad()">Обновить</button><p id="fp-status" role="status" aria-live="polite"></p><div id="fp-content"></div></section>
 <script src="exercise-icons.js?v=2.2.0"></script>
-<script src="app.js?v=1.10.0-dev3"></script>
+<script src="app.js?v=1.10.0-dev4"></script>
 <script src="exercises.js?v=2.0.0"></script>
 <script src="programs.js?v=2.2.0"></script>
 <script src="workout.js?v=2.5.0"></script>
@@ -833,7 +671,7 @@
 <script src="streak.js?v=1.3.0"></script>
 <script src="friends.js?v=1.4.0"></script>
 <script src="skills.js?v=1.0.1"></script>
-<script src="character.js?v=2.0.0"></script>
-<script src="development-home.js?v=1.0.0"></script>
+<script src="character.js?v=2.0.1"></script>
+<script src="development-home.js?v=2.0.0"></script>
 </body>
 </html>
