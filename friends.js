@@ -1,6 +1,6 @@
 // LifeOS Friends UI v1.2
 const FriendsUI={busy:false,tab:'friends',query:''};
-const friendsFlags={discoverable:'Отображаться в поиске',allow_friend_requests:'Принимать заявки',show_xp:'Уровень и XP',show_achievements:'Достижения',show_streak:'Тренировочная серия',show_activity:'Календарь активности',show_workout_history:'История тренировок',show_records:'Личные рекорды'};
+const friendsFlags={discoverable:'Отображаться в поиске',allow_friend_requests:'Принимать заявки',show_xp:'Уровень и XP',show_achievements:'Достижения',show_streak:'Тренировочная серия',show_activity:'Календарь активности',show_workout_history:'История тренировок',show_records:'Личные рекорды',show_skills:'Навыки и характеристики',show_rank:'Ранг'};
 function frEl(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
 function frButton(text,fn){const b=frEl('button',text,'fr-button');b.type='button';b.onclick=fn;return b;}
 function frStatus(text){document.getElementById('fr-status').textContent=text;}
@@ -26,6 +26,9 @@ function fpRender(root,d,weeks,offset){
  const compare=fpSection(root,'Сравнение');compare.append(frButton('Сравнить со мной',()=>fcLoad(compare,30,FriendProfileUI.id))); 
  const section=(title,key,render)=>{const c=fpSection(root,title);if(d[key]==null)c.append(frEl('p','Скрыто настройками приватности'));else render(c,d[key]);};
  section('Персонаж','xp',(c,x)=>{fpLine(c,'Уровень',x.level);fpLine(c,'Общий XP',x.totalXP);if(Number.isFinite(x.currentXP)&&x.requiredXP>0){const bar=frEl('progress');bar.max=x.requiredXP;bar.value=x.currentXP;bar.setAttribute('aria-label','Прогресс уровня');c.append(bar,frEl('small',x.currentXP+' / '+x.requiredXP+' XP'));}});
+ section('Ранг','rank',(c,x)=>fpLine(c,x.id,x.name));
+ section('Навыки','skills',(c,x)=>x.forEach(s=>fpLine(c,s.name,'LVL '+s.level+' · '+s.currentXP+' / '+s.requiredXP+' XP')));
+ section('Характеристики','attributes',(c,x)=>x.forEach(a=>fpLine(c,a.name,a.value)));
  section('Дисциплина','streak',(c,x)=>{fpLine(c,'Текущая серия, нед.',x.currentStreak);fpLine(c,'Лучшая серия, нед.',x.bestStreak);});
  section('Достижения','achievements',(c,x)=>{if(!x.length)c.append(frEl('p','Пока нет достижений'));x.forEach(a=>c.append(frEl('p','🏆 '+a.name)));});
  section('Календарь активности','activity',(c,x)=>{fpLine(c,'Всего тренировок',x.totalWorkouts);fpLine(c,'Последняя тренировка',x.lastWorkoutDate);const tabs=frEl('div',undefined,'fr-actions');[4,12,26,52].forEach(w=>{const b=frButton(w+' нед.',()=>fpChange(w,offset));b.setAttribute('aria-pressed',String(w===weeks));tabs.append(b);});c.append(tabs);const grid=frEl('div',undefined,'fp-calendar');for(const day of ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'])grid.append(frEl('small',day));x.days.forEach(day=>{const cell=frEl('div',String(Number(day.date.slice(-2))),'fp-day'+(day.count?' fp-active':'')+(day.date===x.today?' fp-today':''));cell.title=day.date+' · '+day.count+' трен.';cell.setAttribute('aria-label',cell.title);cell.onclick=()=>{detail.textContent=cell.title;};grid.append(cell);});const detail=frEl('p','Нажми на день для просмотра количества тренировок.');c.append(frEl('small',x.from+' — '+x.today),grid,detail);});
