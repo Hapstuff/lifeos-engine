@@ -6,7 +6,7 @@ const API_URL =
 const telegram = window.Telegram?.WebApp;
 
 const LifeOS = {
-  version: "1.10.0-dev4",
+  version: "1.10.0-dev5",
   user: null,
   profile: null,
   programs: [],
@@ -26,7 +26,12 @@ async function api(action, data = {}) {
     throw new Error("Открой LifeOS через Telegram");
   }
 
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 90000);
+  let result;
+  try {
   const response = await fetch(API_URL, {
+    signal: controller.signal,
     method: "POST",
     headers: {
       "Content-Type": "text/plain;charset=UTF-8"
@@ -43,7 +48,11 @@ async function api(action, data = {}) {
     throw new Error("Сервер недоступен");
   }
 
-  const result = await response.json();
+  result = await response.json();
+  } catch (error) {
+    if (error.name === "AbortError") throw new Error("Сервер не ответил за 90 секунд. Проверь результат операции перед повтором.");
+    throw error;
+  } finally { clearTimeout(timer); }
 
   if (!result.ok) {
     throw new Error(result.message || "Ошибка сервера");
@@ -661,7 +670,7 @@ async function initializeLifeOS() {
       "#screen-home .footer"
     );
 
-    LifeOS.version = "1.10.0-dev4";
+    LifeOS.version = "1.10.0-dev5";
     if (footer) {
       footer.textContent =
         "LifeOS Engine • v" + LifeOS.version;
