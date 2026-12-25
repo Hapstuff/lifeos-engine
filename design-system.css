@@ -16,3 +16,37 @@ button,input,select,textarea{font-family:inherit} .page-title{font-size:22px;fon
 .screen :is(.refresh-button,.rpg-refresh,.fr-button,.account-action){background:var(--card);border:0;border-radius:12px;min-height:44px;padding:10px 12px;font-size:14px;font-weight:500;color:#a5b4fc;box-shadow:none}.screen .account-action{text-align:left;color:var(--text);font-size:15px}.account-action small{font-size:12px;font-weight:400;color:var(--muted)}
 .screen [role=status],#rpg-content:not(:has(.ch-card)){text-align:center;color:#929bd0;font-size:13px;font-weight:400;line-height:1.5;padding:12px 4px;overflow-wrap:anywhere}.screen [role=status]:empty{display:none}
 #screen-training .start-button{background:#4f46e5;border:0;border-radius:12px;padding:12px;display:grid;grid-template-columns:28px 1fr;gap:3px 10px;text-align:left;min-height:0;margin-bottom:8px}#screen-training .start-icon{grid-row:span 2;font-size:20px;margin:0;align-self:center}#screen-training .start-title{font-size:15px;font-weight:500;margin:0}#screen-training .start-description{font-size:12px;font-weight:400;margin:0}#screen-training .training-week-card{padding:12px;border:0;border-radius:12px}#screen-training .training-week-heading{font-size:15px;font-weight:500}#screen-training .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#screen-training .stat-card{padding:10px 4px;border:0;border-radius:12px;min-width:0}#screen-training .stat-value{font-size:20px;font-weight:500;overflow-wrap:anywhere}#screen-training .stat-label{font-size:11px;font-weight:400}#screen-training .modules{gap:8px}#screen-training .module{padding:12px;border:0;border-radius:12px;min-height:0}#screen-training .module-icon{color:#818cf8;margin:0 0 6px}#screen-training .module-name{font-size:15px;font-weight:500}#screen-training .module-description{font-size:12px;font-weight:400;margin-top:3px}#screen-training .module:last-child{grid-column:1/-1}
+
+/* Design System 2.1: shared visual layer, including dynamically created screens. */
+:root{--border:#334155;--primary:#4f46e5;--ds-status:#929bd0;--ds-radius:12px}
+body{background:var(--bg);color:var(--text)}
+.container .screen .page-header{gap:10px;margin-bottom:12px;align-items:center}
+.container .screen .page-title{font-size:22px;font-weight:600;line-height:1.25;letter-spacing:0;overflow-wrap:anywhere}
+.container .screen .page-subtitle{font-size:12px;letter-spacing:0;color:var(--muted);margin-top:3px}
+.container .screen .back-button{width:44px;height:44px;min-width:44px;padding:0;border:0;border-radius:12px;background:var(--card);color:var(--text);font-size:24px;box-shadow:none}
+.container .screen :is(.program-card,.program-form,.program-picker,.program-choice,.exercise-card,.exercise-details,.workout-card,.workout-stat,.history-card,.history-stat,.history-details,.analytics-card,.analytics-stat,.analytics-record-card,.rpg-card,.quest-card,.xp-card,.ch-card,.sk-card,.sk-stat,.fr-card,.fr-own,.streak-card,.streak-hero,.sg-card,.account-panel,.placeholder){background:var(--card);border-radius:12px;border:0;box-shadow:none;padding:12px;margin-bottom:8px;min-width:0;overflow-wrap:anywhere}
+.container .screen :is(.program-title,.program-exercise-name,.exercise-name,.workout-title,.history-title,.analytics-title,.analytics-exercise-name,.fr-name,.sk-heading,.ch-card h3,.rpg-card h3,.quest-title){font-size:15px;font-weight:500;line-height:1.4;letter-spacing:0}
+.container .screen :is(.program-meta,.exercise-description,.exercise-muscle,.exercise-equipment,.workout-meta,.workout-label,.history-meta,.history-stat-label,.analytics-meta,.analytics-label,.sk-note,.streak-note,.fr-card small,.account-action small){font-size:12px;font-weight:400;line-height:1.45;color:var(--muted)}
+.container .screen :is(.workout-stat-value,.history-stat-value,.analytics-value,.sk-stat strong,.ch-cell b){font-size:20px;font-weight:500;line-height:1.25}
+.container .screen :is(.program-grid,.workout-grid,.history-stats,.analytics-grid,.sk-summary,.ch-grid){gap:8px}
+.container .screen :is(.program-primary,.workout-primary,.workout-finish){background:var(--primary);color:#fff;border:0;border-radius:12px;min-height:44px;font-size:14px;font-weight:500;padding:10px 12px;box-shadow:none}
+.container .screen :is(.program-secondary,.workout-secondary,.history-more,.analytics-refresh,.exercise-reset,.sk-refresh,.fr-button,.rpg-refresh,.refresh-button){background:var(--card);color:#a5b4fc;border:1px solid var(--border);border-radius:12px;min-height:44px;font-size:14px;font-weight:500;padding:10px 12px;box-shadow:none}
+.container .screen :is(.fr-button[aria-pressed=true],button[aria-selected=true]){background:#4338ca;color:#fff;border-color:#818cf8}
+.container .screen :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){font:inherit;font-size:14px;background:#111827;color:var(--text);border:1px solid var(--border);border-radius:12px;min-height:44px;padding:10px;max-width:100%;min-width:0}
+.container .screen :is(input[type=checkbox],input[type=radio]){accent-color:var(--accent)}
+.container .screen :is(.program-empty,.exercise-empty,.workout-empty,.history-message,.analytics-message,.sk-status,.fr-status,.fp-status,.sc-note,[role=status],#fr-status,#fp-status,#sn-status,#sk-status){text-align:center;color:var(--ds-status);font-size:13px;font-weight:400;line-height:1.5;overflow-wrap:anywhere}
+.container .screen :is(.program-error,.workout-error,.history-error,.analytics-error){text-align:center;color:#fca5a5;font-size:13px;overflow-wrap:anywhere}
+.container .screen :is(.progress-fill,.workout-progress-fill){background:var(--accent)}
+.container .screen :is(.ch-cell,.ch-ach){background:#111827;border-radius:10px}
+.container .screen .sk-locked{background:#151b27;color:var(--muted)}
+.container .screen .sn-unread{border-left:3px solid var(--accent)}
+.container .screen .history-table-wrap{overflow-x:auto;max-width:100%}
+.container .screen .history-table,.container .screen .workout-set-table{font-size:12px}
+.container .screen .training-day-tile{border-radius:10px;min-height:34px}
+.container .screen button:disabled,.rest-timer-panel button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body .rest-timer-panel{background:var(--card);border-radius:12px 12px 0 0;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+body .rest-timer-panel :is(.rest-timer-button,.rest-timer-toggle,.rest-timer-finish){min-height:44px;border-radius:12px;font-size:14px;font-weight:500}
+body .rest-timer-panel .rest-timer-title{font-size:15px;font-weight:500}
+body .rest-timer-panel .rest-timer-value{font-weight:600}
+body .rest-timer-panel .rest-timer-status{color:var(--ds-status);font-size:13px}
