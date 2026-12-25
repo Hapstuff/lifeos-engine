@@ -6,7 +6,7 @@ const API_URL =
 const telegram = window.Telegram?.WebApp;
 
 const LifeOS = {
-  version: "1.10.0-dev3",
+  version: "1.10.0-dev4",
   user: null,
   profile: null,
   programs: [],
@@ -232,7 +232,7 @@ async function loadProfile() {
 
   setText(
     "username",
-    "Привет, " + LifeOS.user.displayName
+    LifeOS.user.displayName
   );
 
   return LifeOS.profile;
@@ -363,6 +363,7 @@ function openModule(module) {
     Finance: "Финансы",
     Goals: "Цели",
     Habits: "Привычки",
+    Health: "Здоровье",
     Character: "Персонаж",
     Analytics: "Общая аналитика"
   };
@@ -660,7 +661,7 @@ async function initializeLifeOS() {
       "#screen-home .footer"
     );
 
-    LifeOS.version = "1.10.0-dev3";
+    LifeOS.version = "1.10.0-dev4";
     if (footer) {
       footer.textContent =
         "LifeOS Engine • v" + LifeOS.version;
