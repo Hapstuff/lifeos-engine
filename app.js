@@ -6,7 +6,7 @@ const API_URL =
 const telegram = window.Telegram?.WebApp;
 
 const LifeOS = {
-  version: "1.10.0-dev2",
+  version: "1.10.0-dev3",
   user: null,
   profile: null,
   programs: [],
@@ -60,6 +60,7 @@ async function api(action, data = {}) {
     }
 
     setTimeout(() => refreshCharacterHome(), 500);
+    if(typeof refreshDevelopmentHome === "function") refreshDevelopmentHome();
     if (typeof refreshStreakHome === "function") refreshStreakHome();
   }
 
@@ -273,6 +274,7 @@ function showScreen(screenName, saveHistory = true) {
   LifeOS.currentScreen = screenName;
   if (screenName === "character" && typeof refreshCharacterV2 === "function") refreshCharacterV2();
   if (screenName === "skills" && typeof refreshSkills === "function") refreshSkills();
+  if (screenName === "home" && typeof refreshDevelopmentHome === "function") refreshDevelopmentHome();
   if (screenName === "home" && typeof refreshSocialHome === "function") refreshSocialHome();
   if (screenName === "home" && typeof refreshStreakHome === "function") refreshStreakHome();
 
@@ -658,12 +660,13 @@ async function initializeLifeOS() {
       "#screen-home .footer"
     );
 
-    LifeOS.version = "1.10.0-dev2";
+    LifeOS.version = "1.10.0-dev3";
     if (footer) {
       footer.textContent =
         "LifeOS Engine • v" + LifeOS.version;
     }
 
+    if(typeof refreshDevelopmentHome === "function") refreshDevelopmentHome();
     // Загрузка опыта персонажа.
 
     refreshCharacterHome();
