@@ -355,6 +355,8 @@ function openModule(module) {
 
   hapticFeedback();
 
+  if (module === "Finance") { openFinance(); return; }
+
   if (module === "Training") {
     openTraining();
     return;
