@@ -1,0 +1,68 @@
+// LifeOS Finance API v1.0. Internal authenticated router.
+const FINANCE_API_ACTIONS = Object.freeze(["financeGetAccounts", "financeGetAccount", "financeAccountSummary", "financeCreateAccount", "financeUpdateAccount", "financeArchiveAccount", "financeRestoreAccount", "financeCreateTransaction", "financeReverseTransaction", "financeGetTransaction", "financeListTransactions", "financeSeedCategories", "financeGetCategories", "financeGetCategory", "financeCreateCategory", "financeUpdateCategory", "financeArchiveCategory", "financeRestoreCategory", "financeCreateBudget", "financeUpdateBudget", "financeSetBudgetLimit", "financeGetBudget", "financeListBudgets", "financeCloseBudget", "financeCreateSaving", "financeAllocateSaving", "financeGetSaving", "financeListSavings", "financeSavingHistory", "financeSetSavingStatus", "financeCreateDebt", "financePayDebt", "financeCloseDebt", "financeCreateRecurring", "financeConfirmRecurring", "financeRecurringStatus", "financeListObligations", "financeCreateAsset", "financeTradeAsset", "financeGetAsset", "financeAssetHistory", "financeListAssets", "financeGetAnalytics"]);
+function isFinanceAPIAction(action){return FINANCE_API_ACTIONS.includes(action);}
+function financeAPIClean_(v){
+ if(Array.isArray(v))return v.map(financeAPIClean_);
+ if(v && typeof v==='object' && !(v instanceof Date)){const out=Object.create(null);Object.keys(v).forEach(k=>{if(k!=='_row'&&k!=='user_id')out[k]=financeAPIClean_(v[k]);});return out;}
+ return v;
+}
+function financeAPIRouter(action,userId,data){
+ return financeAPIClean_(financeAPIDispatch_(action,userId,data));
+}
+function financeAPIDispatch_(action,u,q){
+ if(typeof u!=='string'||!u.trim())throw Error('Authentication required');
+ if(!isFinanceAPIAction(action))throw Error('Unknown finance action');
+ if(!q||typeof q!=='object'||Array.isArray(q))throw Error('Invalid finance payload');
+ if(['userId','user_id','telegramId','telegram_id'].some(k=>Object.prototype.hasOwnProperty.call(q,k)))throw Error('Identity override forbidden');
+ switch(action){
+  case "financeGetAccounts": return financeGetAccounts_(u,q.archived);
+  case "financeGetAccount": return financeGetAccount_(u,q.accountId);
+  case "financeAccountSummary": return financeAccountSummary_(u);
+  case "financeCreateAccount": return financeCreateAccount_(u,q);
+  case "financeUpdateAccount": return financeUpdateAccount_(u,q.accountId,q);
+  case "financeArchiveAccount": return financeArchiveAccount_(u,q.accountId);
+  case "financeRestoreAccount": return financeRestoreAccount_(u,q.accountId);
+  case "financeCreateTransaction": return financeCreateTransaction_(u,q);
+  case "financeReverseTransaction": return financeReverseTransaction_(u,q);
+  case "financeGetTransaction": return financeGetTransaction_(u,q.transactionId);
+  case "financeListTransactions": return financeListTransactions_(u,q);
+  case "financeSeedCategories": return financeSeedCategories_(u);
+  case "financeGetCategories": return financeGetCategories_(u,q.archived);
+  case "financeGetCategory": return financeGetCategory_(u,q.categoryId);
+  case "financeCreateCategory": return financeCreateCategory_(u,q);
+  case "financeUpdateCategory": return financeUpdateCategory_(u,q.categoryId,q);
+  case "financeArchiveCategory": return financeArchiveCategory_(u,q.categoryId);
+  case "financeRestoreCategory": return financeRestoreCategory_(u,q.categoryId);
+  case "financeCreateBudget": return financeCreateBudget_(u,q);
+  case "financeUpdateBudget": return financeUpdateBudget_(u,q.budgetId,q);
+  case "financeSetBudgetLimit": return financeSetBudgetLimit_(u,q.budgetId,q.categoryId,q.limitMinor);
+  case "financeGetBudget": return financeGetBudget_(u,q.budgetId);
+  case "financeListBudgets": return financeListBudgets_(u);
+  case "financeCloseBudget": return financeCloseBudget_(u,q.budgetId);
+  case "financeCreateSaving": return financeCreateSaving_(u,q);
+  case "financeAllocateSaving": return financeAllocateSaving_(u,q.savingId,q);
+  case "financeGetSaving": return financeGetSaving_(u,q.savingId);
+  case "financeListSavings": return financeListSavings_(u);
+  case "financeSavingHistory": return financeSavingHistory_(u,q.savingId);
+  case "financeSetSavingStatus": return financeSetSavingStatus_(u,q.savingId,q.status);
+  case "financeCreateDebt": return financeCreateDebt_(u,q);
+  case "financePayDebt": return financePayDebt_(u,q);
+  case "financeCloseDebt": return financeCloseDebt_(u,q.debtId);
+  case "financeCreateRecurring": return financeCreateRecurring_(u,q);
+  case "financeConfirmRecurring": return financeConfirmRecurring_(u,q);
+  case "financeRecurringStatus": return financeRecurringStatus_(u,q.recurringId,q.status);
+  case "financeListObligations": return financeListObligations_(u,q.date);
+  case "financeCreateAsset": return financeCreateAsset_(u,q);
+  case "financeTradeAsset": return financeTradeAsset_(u,q);
+  case "financeGetAsset": return financeGetAsset_(u,q.assetId,q.priceMinor);
+  case "financeAssetHistory": return financeAssetHistory_(u,q.assetId);
+  case "financeListAssets": return financeListAssets_(u);
+  case "financeGetAnalytics": return financeGetAnalytics_(u,q);
+  default: throw Error('Unknown finance action');
+ }
+}
+function testFinanceAPI(){let n=0;function check(v){if(!v)throw Error('Finance API test failed');n++;}function rejects(fn){let failed=false;try{fn();}catch(e){failed=true;}check(failed);}
+ check(FINANCE_API_ACTIONS.length===43);check(new Set(FINANCE_API_ACTIONS).size===43);check(isFinanceAPIAction('financeGetAnalytics'));check(!isFinanceAPIAction('financePostCore'));check(!isFinanceAPIAction('constructor'));
+ rejects(()=>financeAPIDispatch_('financeGetAccounts','',{}));rejects(()=>financeAPIDispatch_('unknown','u',{}));rejects(()=>financeAPIDispatch_('financeGetAccounts','u',[]));rejects(()=>financeAPIDispatch_('financeGetAccounts','u',{userId:'other'}));rejects(()=>financeAPIDispatch_('financeGetAccounts','u',{user_id:'other'}));
+ const clean=financeAPIClean_({user_id:'u',_row:2,items:[{_row:3,user_id:'u',amount:42}]});check(!('user_id' in clean));check(!('_row' in clean.items[0]));check(clean.items[0].amount===42);check(FINANCE_API_ACTIONS.every(a=>API_ENABLED_ACTIONS.includes(a)));console.log('Finance API: OK ('+n+' checks)');return n;
+}
