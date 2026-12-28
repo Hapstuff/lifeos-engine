@@ -1,4 +1,4 @@
-type RpcParameter = string | number | boolean | null | Record<string, unknown>;
+type RpcParameter = string | number | boolean | null | string[] | Record<string, unknown>;
 export type Rpc = (name: string, parameters: Record<string, RpcParameter>) => Promise<unknown>;
 
 export function createServiceRpc(baseUrl: string, key: string): Rpc {

@@ -29,7 +29,7 @@ function createLifeOSBackend({ origin, getInitData, fetchRequest = fetch, newReq
   let session;
   let exchange;
 
-  async function request(path, method, data, token) {
+  async function request(path, method, data, token, binary = false) {
     const headers = {};
     if (data !== undefined) headers["Content-Type"] = "application/json";
     if (token) headers.Authorization = "Bearer " + token;
@@ -46,6 +46,7 @@ function createLifeOSBackend({ origin, getInitData, fetchRequest = fetch, newReq
           401: sessionMessage,
           403: "Доступ к серверу запрещён.",
           404: "Запись недоступна или была удалена.",
+          413: "Выбери более короткий период или меньше листов.",
           409: "Состояние изменилось. Обнови экран и проверь результат.",
           503: "Сервер LifeOS временно недоступен."
         };
@@ -55,7 +56,7 @@ function createLifeOSBackend({ origin, getInitData, fetchRequest = fetch, newReq
           : messages[response.status] || "Ошибка сервера LifeOS.";
         throw Object.assign(new Error(message), { status: response.status });
       }
-      return response.status === 204 ? undefined : await response.json();
+      return response.status === 204 ? undefined : binary ? await response.blob() : await response.json();
     } finally {
       clearTimeout(timeout);
     }
@@ -80,8 +81,8 @@ function createLifeOSBackend({ origin, getInitData, fetchRequest = fetch, newReq
     return session.token;
   }
 
-  async function protectedRequest(path, method, data) {
-    return request(path, method, data, await openSession());
+  async function protectedRequest(path, method, data, binary) {
+    return request(path, method, data, await openSession(), binary);
   }
 
   async function actionRequest(path, action, data, writes) {
@@ -123,8 +124,9 @@ function createLifeOSBackend({ origin, getInitData, fetchRequest = fetch, newReq
         }
         return;
       case "getExportPreview":
-      case "sendAccountXlsx":
-        throw new Error("Экспорт пока недоступен в этом режиме LifeOS.");
+        return protectedRequest("lifeos-core/export/preview", "POST", data);
+      case "downloadAccountXlsx":
+        return protectedRequest("lifeos-core/export/xlsx", "POST", data, true);
       case "getExercises":
         if (!Object.hasOwn(data, "limit") && !Object.hasOwn(data, "offset")) {
           const exercises = [];

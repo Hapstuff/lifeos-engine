@@ -17,9 +17,13 @@
     "supabase:stop": "npx --yes supabase@3.8.0 stop",
     "migration:export": "node scripts/migration/export-sheets.mjs",
     "migration:validate": "node scripts/migration/validate-snapshot.mjs",
-    "migration:import": "node scripts/migration/import-postgres.mjs"
+    "migration:import": "node scripts/migration/import-postgres.mjs",
+    "backup": "node scripts/backup.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.3.14"
+  },
+  "dependencies": {
+    "fflate": "0.8.2"
   }
 }

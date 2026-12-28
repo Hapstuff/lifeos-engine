@@ -1,6 +1,7 @@
 import { createHttpContext, readJsonObject } from '../_shared/http.ts';
 import { hashSessionToken, readSessionToken } from '../_shared/lifeos-session.ts';
 import { createServiceRpc, firstRpcRow } from '../_shared/service-rpc.ts';
+import { createWorkbook, exportReport, parseExport } from './account-export.ts';
 import type { Rpc } from '../_shared/service-rpc.ts';
 
 type Options = { rpc: Rpc; allowedOrigin?: string };
@@ -42,18 +43,42 @@ function settingsResponse(value: unknown) {
 
 export function createCoreHandler({ rpc, allowedOrigin }: Options) {
   return async (request: Request): Promise<Response> => {
-    const { originAllowed, respond, checkMethod } = createHttpContext(request, allowedOrigin);
+    const { originAllowed, respond, respondFile, checkMethod } = createHttpContext(request, allowedOrigin);
     if (!originAllowed) return respond(403, { error: 'origin_not_allowed' });
     const url = new URL(request.url);
-    const route = /^\/(?:functions\/v1\/)?lifeos-core\/(profile|settings)\/?$/.exec(url.pathname)?.[1];
+    const route = /^\/(?:functions\/v1\/)?lifeos-core\/(profile|settings|export\/preview|export\/xlsx)\/?$/.exec(url.pathname)?.[1];
     if (!route) return respond(404, { error: 'not_found' });
-    const methodResponse = checkMethod(route === 'profile' ? ['GET'] : ['GET', 'PATCH']);
+    const exporting = route.startsWith('export/');
+    const methodResponse = checkMethod(exporting ? ['POST'] : route === 'profile' ? ['GET'] : ['GET', 'PATCH']);
     if (methodResponse) return methodResponse;
     if (url.search) return respond(400, { error: 'invalid_request' });
 
     const token = readSessionToken(request);
     if (!token) return respond(401, { error: 'invalid_session' });
     try {
+      if (exporting) {
+        const input = parseExport(await readJsonObject(request, 1024));
+        if (!input) return respond(400, { error: 'invalid_export' });
+        const row = firstRpcRow(await rpc('lifeos_account_export', {
+          p_token_hash: await hashSessionToken(token),
+          p_period: input.period, p_from: input.from, p_to: input.to,
+          p_sheets: input.selection
+        }));
+        if (row === undefined) return respond(401, { error: 'invalid_session' });
+        const { entries, ...metadata } = exportReport(row, input.selection);
+        if (entries.some(({ rows }) => rows.length > 5000) ||
+            JSON.stringify(entries).length > 4_000_000) {
+          return respond(413, { error: 'export_too_large' });
+        }
+        if (route === 'export/preview') {
+          return respond(200, {
+            ...metadata, sheets: entries.map(({ name, rows }) => ({ name, rows: rows.length }))
+          });
+        }
+        const file = createWorkbook(entries);
+        return respondFile(Uint8Array.from(file).buffer,
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'lifeos-export.xlsx');
+      }
       const patch = request.method === 'PATCH' ? parsePatch(await readJsonObject(request, maxPatchBytes)) : null;
       if (request.method === 'PATCH' && !patch) return respond(400, { error: 'invalid_settings' });
 

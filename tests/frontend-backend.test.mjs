@@ -5,6 +5,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { test } from 'node:test';
 import { createContext, runInContext } from 'node:vm';
+import { strFromU8, unzipSync } from 'fflate';
 import { PGlite } from '@electric-sql/pglite';
 import { createDevServer } from '../scripts/dev-server.mjs';
 import { createAuthHandler } from '../supabase/functions/telegram-auth/index.ts';
@@ -85,12 +86,15 @@ test('existing frontend connects to all five handlers through local HTTP and a c
     lifeos_core_profile: 'select * from public.lifeos_core_profile($1)',
     lifeos_core_get_settings: 'select * from public.lifeos_core_get_settings($1)',
     lifeos_core_patch_settings: 'select * from public.lifeos_core_patch_settings($1,$2,$3)',
+    lifeos_account_export: 'select * from public.lifeos_account_export($1,$2,$3,$4,$5)',
     lifeos_training: 'select public.lifeos_training($1,$2,$3,$4) as result',
     lifeos_rpg: 'select public.lifeos_rpg($1,$2,$3) as result',
     lifeos_social: 'select public.lifeos_social($1,$2,$3,$4) as result'
   };
   const rpc = async (name, args) => {
-    const { rows } = await db.query(queries[name], Object.values(args));
+    const params = Object.values(args);
+    if (name === 'lifeos_account_export') params[4] = JSON.stringify(args.p_sheets);
+    const { rows } = await db.query(queries[name], params);
     return Object.hasOwn(rows[0] ?? {}, 'result') ? rows[0].result : JSON.parse(JSON.stringify(rows));
   };
   const options = { rpc, allowedOrigin: frontendOrigin };
@@ -201,11 +205,41 @@ test('existing frontend connects to all five handlers through local HTTP and a c
   await b.api('updateSocialPrivacy', { privacy: { show_xp: false } });
   assert.equal((await a.api('getFriendSocialProfile', friend)).xp, null);
 
+  await db.query('update public.workouts set notes=$1 where id=$2', ['=1+1 <тест> &', workoutId]);
+  const selection = { period: 'all', sheets: ['profile', 'summary', 'workouts', 'sets', 'programs', 'records',
+    'progress', 'attendance', 'xp', 'achievements', 'body'] };
+  const previewA = await a.api('getExportPreview', selection);
+  const previewB = await b.api('getExportPreview', selection);
+  assert.deepEqual(previewA.sheets.map(sheet => sheet.rows), [1, 1, 1, 1, 1, 1, 1, 1, 4, 1, 0]);
+  assert.deepEqual(previewB.sheets.map(sheet => sheet.rows), [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  const blob = await a.api('downloadAccountXlsx', selection);
+  assert.equal(blob.type, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  const workbook = unzipSync(new Uint8Array(await blob.arrayBuffer()));
+  assert.equal(Object.keys(workbook).length, 15);
+  assert.match(strFromU8(workbook['xl/worksheets/sheet1.xml']), /Athlete A/);
+  const workouts = strFromU8(workbook['xl/worksheets/sheet3.xml']);
+  assert.match(workouts, /t="inlineStr"[^]*=1\+1 &lt;тест&gt; &amp;/);
+  assert.doesNotMatch(workouts, /<f[ >]|Athlete B/);
+  assert.match(strFromU8(workbook['xl/worksheets/sheet4.xml']), /<v>12<\/v>/);
+  for (const invalid of [{ ...selection, userId: user.userId }, { ...selection, sheets: ['finance'] },
+    { ...selection, sheets: ['xp', 'xp'] }, { ...selection, period: 'custom', from: '2026-02-30', to: '2026-03-01' }]) {
+    await assert.rejects(a.api('getExportPreview', invalid), error => error.status === 400);
+  }
+  assert.equal((await db.query(`select has_function_privilege('authenticated',
+    'public.lifeos_account_export(text,text,date,date,jsonb)', 'execute') as granted`)).rows[0].granted, false);
+  await db.query(`insert into public.body_metrics (user_id, measured_at, body_weight_kg)
+    select $1, now() - n * interval '1 minute', 70 from generate_series(1,5001) n`, [user.userId]);
+  await assert.rejects(a.api('downloadAccountXlsx', { period: 'all', sheets: ['body'] }), error => error.status === 413);
+  assert.equal((await b.api('getExportPreview', { period: 'all', sheets: ['body'] })).sheets[0].rows, 0);
+  const dated = { period: 'custom', sheets: ['workouts'], from: previewA.period.to, to: previewA.period.to };
+  assert.equal((await a.api('getExportPreview', dated)).sheets[0].rows, 1);
+  assert.equal((await a.api('getExportPreview', { ...dated, from: '2000-01-01', to: '2000-01-01' })).sheets[0].rows, 0);
+
   await db.query("update lifeos_private.telegram_sessions set expires_at=now()-interval '1 second', created_at=now()-interval '2 hours' where user_id=$1", [user.userId]);
   await assert.rejects(a.api('getProfile'), /заново открой Mini App/);
   const callCount = a.calls.length;
   await assert.rejects(a.api('getProfile'), /заново открой Mini App/);
-  await assert.rejects(a.api('sendAccountXlsx'), /Экспорт пока недоступен/);
+  await assert.rejects(a.api('downloadAccountXlsx', selection), /заново открой Mini App/);
   assert.equal(a.calls.length, callCount);
   await b.api('logout');
   await assert.rejects(b.api('getSocialHome'), /заново открой Mini App/);

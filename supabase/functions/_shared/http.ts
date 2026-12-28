@@ -10,6 +10,13 @@ export function createHttpContext(request: Request, allowedOrigin?: string) {
     return new Response(JSON.stringify(body), { status, headers });
   }
 
+  function respondFile(body: ArrayBuffer, contentType: string, filename: string): Response {
+    headers.set('content-type', contentType);
+    headers.set('content-disposition', `attachment; filename="${filename}"`);
+    headers.set('x-content-type-options', 'nosniff');
+    return new Response(body, { headers });
+  }
+
   function checkMethod(methods: readonly string[]): Response | null {
     const allowed = [...methods, 'OPTIONS'].join(', ');
     if (request.method === 'OPTIONS') {
@@ -22,7 +29,7 @@ export function createHttpContext(request: Request, allowedOrigin?: string) {
     return respond(405, { error: 'method_not_allowed' });
   }
 
-  return { originAllowed, respond, checkMethod };
+  return { originAllowed, respond, respondFile, checkMethod };
 }
 
 export async function readJsonObject(request: Request, maxBodyBytes: number): Promise<Record<string, unknown> | null> {

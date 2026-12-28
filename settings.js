@@ -11,7 +11,6 @@ function renderRestSettings() {
   const form = document.getElementById('rest-settings-form');
   const status = document.getElementById('rest-settings-status');
   const { enabled, seconds } = form.elements;
-  document.getElementById('account-export-action').hidden = true;
   form.hidden = false;
   enabled.checked = LifeOS.restSettings.restTimerEnabled;
   seconds.value = LifeOS.restSettings.defaultRestSec;
@@ -56,7 +55,7 @@ function setupAccountExport() {
   period.addEventListener('change',()=>{dates.hidden=period.value!=='custom';from.required=to.required=!dates.hidden;invalidate();});
   form.addEventListener('change',invalidate);
   document.getElementById('account-export-all').onclick=()=>{const inputs=[...list.querySelectorAll('input')];const next=!inputs.every(i=>i.checked);inputs.forEach(i=>i.checked=next);invalidate();};
-  download.textContent='Получить Excel в Telegram';
+  download.textContent=backend?'Скачать Excel':'Получить Excel в Telegram';
   save.textContent='Открыть чат с ботом';
   save.onclick=()=>{
     const tg=window.Telegram?.WebApp;
@@ -74,10 +73,21 @@ function setupAccountExport() {
     const request=++AccountExport.request;AccountExport.busy=true;
     const controls=[...form.querySelectorAll('input,select,button')];controls.forEach(c=>c.disabled=true);
     save.hidden=true;
-    status.textContent=exportFile?'Формируем Excel и отправляем в Telegram…':'Получаем данные…';preview.replaceChildren();
+    status.textContent=exportFile?'Формируем Excel…':'Получаем данные…';preview.replaceChildren();
     try {
-      const result=await api(exportFile?'sendAccountXlsx':'getExportPreview',data);
+      const result=await api(exportFile?(backend?'downloadAccountXlsx':'sendAccountXlsx'):'getExportPreview',data);
       if(request!==AccountExport.request)return;
+      if(exportFile && backend){
+        const url=URL.createObjectURL(result);
+        const link=document.createElement('a');
+        link.href=url;
+        link.download='lifeos-export.xlsx';
+        document.body.append(link);
+        try { link.click(); }
+        finally { link.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000); }
+        status.textContent='Файл Excel готов.';
+        return;
+      }
       if(exportFile){
         if(result.sent!==true)throw new Error('Отправка не подтверждена. Проверь чат с ботом.');
         save.hidden=false;status.textContent='Excel отправлен в личный чат с ботом. Сохрани файл из Telegram.';return;

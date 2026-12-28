@@ -85,3 +85,7 @@ psql -X -h 127.0.0.1 -p 54322 -U postgres -d postgres -v ON_ERROR_STOP=1 -f supa
 ### Подключение frontend INF.11
 
 Для проверки связки frontend и нового API на чистой базе запустите `node --test tests/frontend-backend.test.mjs`. Конфигурация отдельного локального стека и результаты проверки описаны в [документе INF.11](docs/frontend-backend.md).
+
+### Экспорт и резервное копирование INF.12
+
+Предпросмотр, скачивание Excel и команды локального восстановления описаны в [документе INF.12](docs/export-backup.md).
