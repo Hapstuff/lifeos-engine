@@ -4,6 +4,34 @@ function openAccountSettings() {
   if (!LifeOS.initialized) return alert('Дождись подключения к серверу');
   document.getElementById('account-settings-version').textContent=LifeOS.version;
   showScreen('account-settings');
+  if (backend) renderRestSettings();
+}
+
+function renderRestSettings() {
+  const form = document.getElementById('rest-settings-form');
+  const status = document.getElementById('rest-settings-status');
+  const { enabled, seconds } = form.elements;
+  document.getElementById('account-export-action').hidden = true;
+  form.hidden = false;
+  enabled.checked = LifeOS.restSettings.restTimerEnabled;
+  seconds.value = LifeOS.restSettings.defaultRestSec;
+  status.textContent = '';
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const data = { restTimerEnabled: enabled.checked, defaultRestSec: seconds.valueAsNumber };
+    const controls = Array.from(form.elements);
+    controls.forEach(control => { control.disabled = true; });
+    try {
+      LifeOS.restSettings = await api('updateRestSettings', data);
+      status.textContent = 'Настройки сохранены';
+      if (LifeOS.restSettings.restTimerEnabled) await restoreRestTimer();
+      else hideRestTimer();
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      controls.forEach(control => { control.disabled = false; });
+    }
+  };
 }
 function openAccountExport() { showScreen('account-export'); }
 function setupAccountExport() {

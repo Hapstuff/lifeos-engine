@@ -32,3 +32,11 @@ verify_jwt = false
 [functions.lifeos-training]
 # The handler uses an opaque LifeOS session; PostgreSQL verifies it per RPC.
 verify_jwt = false
+
+[functions.lifeos-rpg]
+# The handler uses an opaque LifeOS session; PostgreSQL verifies it per RPC.
+verify_jwt = false
+
+[functions.lifeos-social]
+# The handler uses an opaque LifeOS session; PostgreSQL verifies it per RPC.
+verify_jwt = false

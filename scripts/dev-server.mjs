@@ -12,7 +12,14 @@ const contentTypes = new Map([
   ['.webp', 'image/webp']
 ]);
 
-export async function createDevServer() {
+export async function createDevServer({ backendOrigin } = {}) {
+  if (backendOrigin && !/^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(backendOrigin)) {
+    throw new Error('LIFEOS_DEV_BACKEND_ORIGIN must use http://127.0.0.1 and an explicit port');
+  }
+  if (backendOrigin && Number(backendOrigin.split(':').at(-1)) > 65535) {
+    throw new Error('Invalid local backend port');
+  }
+  const backendScript = backendOrigin && `<script>window.LIFEOS_LOCAL_BACKEND = ${JSON.stringify(backendOrigin)};</script>`;
   const entries = await readdir(root, { withFileTypes: true });
   const routes = new Map([['/', 'index.html']]);
   for (const entry of entries) {
@@ -31,7 +38,8 @@ export async function createDevServer() {
     response.setHeader('Cache-Control', 'no-store');
     response.setHeader('X-Content-Type-Options', 'nosniff');
     response.setHeader('Content-Security-Policy',
-      "default-src 'self'; connect-src 'none'; script-src 'self' 'unsafe-inline'; " +
+      `default-src 'self'; connect-src ${backendOrigin || "'none'"}; ` +
+      `script-src 'self' 'unsafe-inline'${backendOrigin ? ' https://telegram.org/js/telegram-web-app.js' : ''}; ` +
       "style-src 'self' 'unsafe-inline'; img-src 'self' data:; form-action 'none'; " +
       "base-uri 'none'; frame-ancestors 'none'; object-src 'none'");
 
@@ -47,7 +55,10 @@ export async function createDevServer() {
     }
 
     try {
-      const body = await readFile(join(root, file));
+      const source = await readFile(join(root, file));
+      const body = backendScript && file === 'index.html'
+        ? Buffer.from(source.toString().replace('<!-- LifeOS local backend configuration -->', backendScript))
+        : source;
       response.writeHead(200, {
         'Content-Type': contentTypes.get(extname(file)),
         'Content-Length': body.length
@@ -71,6 +82,6 @@ if (resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
     throw new Error('LIFEOS_DEV_PORT must be an integer from 1 through 65535');
   }
 
-  const server = await createDevServer();
+  const server = await createDevServer({ backendOrigin: process.env.LIFEOS_DEV_BACKEND_ORIGIN });
   server.listen(port, '127.0.0.1', () => console.log(`LifeOS: http://127.0.0.1:${port}/`));
 }

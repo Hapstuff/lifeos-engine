@@ -64,8 +64,8 @@ function updateQuestHome(){
 async function refreshQuestHome(){
   if(!LifeOS.initialized)return;
   const generation=IntegrationEngine.generation;
-  try{const items=await rpgLoadHistory();if(generation!==IntegrationEngine.generation)return;
-    QuestEngine.profile=calculateQuests(items,new Date(),LifeOS.user?.timezone||'Europe/Moscow');updateQuestHome();
+  try{const profile=await loadQuestProfile();if(generation!==IntegrationEngine.generation)return;
+    QuestEngine.profile=profile;updateQuestHome();
     if(LifeOS.currentScreen==='quests')renderQuests();
   }catch(error){console.error('Quests:',error);}
 }

@@ -518,7 +518,7 @@ function renderActiveWorkout() {
   header.append(wElement("div", "workout-title", state.day.name), metrics,
     wElement("div", "workout-meta", "Рабочих подходов всего: " + working),
     wProgress(completed, planned));
-  if (next) header.appendChild(wButton("Продолжить · " + next.exercise_name,
+  if (next) header.appendChild(wButton("Продолжить · " + (next.exercise_name || next.name),
     () => openWorkoutExercise(next.plan_exercise_id)));
   else header.appendChild(wElement("div", "workout-meta", planned ? "Все упражнения по плану выполнены" : "Добавь первое упражнение"));
   if (state.mode === "free") header.appendChild(wButton("＋ Добавить упражнение", openFreePicker));
@@ -551,7 +551,7 @@ function renderActiveWorkout() {
 
     card.append(
       wExerciseHeader(exercise, 72,
-        (done >= target ? "✓ " : "") + (index + 1) + ". " + exercise.exercise_name),
+        (done >= target ? "✓ " : "") + (index + 1) + ". " + (exercise.exercise_name || exercise.name)),
 
       wElement(
         "div",
@@ -756,7 +756,7 @@ function renderWorkoutExercise(planExerciseId) {
 
   setText(
     "workout-exercise-title",
-    exercise.exercise_name
+    exercise.exercise_name || exercise.name
   );
 
   const plan = wElement("div", "workout-card");
@@ -1167,7 +1167,7 @@ function renderWorkoutSummary(result) {
   );
 
   const summary = result.summary;
-  if (summary) {
+  if (summary && Array.isArray(summary.rewards)) {
     const card = wElement("div", "workout-card");
     card.append(wElement("div","workout-title","Опыт за тренировку"));
     const xp = wElement("div","workout-stat-value","+" + formatNumber(summary.xp) + " XP");
@@ -1180,15 +1180,17 @@ function renderWorkoutSummary(result) {
     card.append(wElement("div","workout-meta","Тренировка и подходы: +"+training+" XP"));
     summary.rewards.filter(e=>e.type==="quest"||e.type==="achievement").forEach(e=>card.append(wElement("div","workout-meta",(e.type==="quest"?"Квест: ":"Достижение: ")+e.name+" · +"+e.xp+" XP")));
     content.append(card);
-  } else content.append(wElement("div","workout-meta","Подробные награды недоступны. Проверь журнал опыта."));
+  } else {
+    content.append(wButton("Начисления в журнале опыта", () => openXPJournal(), "secondary"));
+  }
   const grid = wElement("div", "workout-grid");
 
   const stats = [
-    ["Время, мин", result.durationMin],
-    ["Всего подходов", result.totalSets],
-    ["Рабочих подходов", result.workingSets],
-    ["Тоннаж, кг", result.volumeKg],
-    ["Повторений", result.summary?.totalReps]
+    ["Время, мин", summary?.durationMin ?? result.durationMin],
+    ["Всего подходов", summary?.totalSets ?? result.totalSets],
+    ["Рабочих подходов", summary?.workingSets ?? result.workingSets],
+    ["Тоннаж, кг", summary?.volumeKg ?? result.volumeKg],
+    ["Повторений", summary?.totalReps]
   ];
 
   stats.forEach(([label, value]) => {
@@ -1214,7 +1216,7 @@ function renderWorkoutSummary(result) {
 
   content.appendChild(grid);
 
-  if (summary) {
+  if (Array.isArray(summary?.records)) {
     const card = wElement("div","workout-card");
     card.append(wElement("div","workout-title","Личные рекорды"));
     if (!summary.records.length) card.append(wElement("div","workout-meta","Новых рекордов нет"));
@@ -1292,7 +1294,9 @@ async function renderFreeOptions(exercise) {
   if(WorkoutModule.busy) return;
   WorkoutModule.busy=true;
   try {
-    WorkoutModule.state=await api("addFreeExercise",{workoutId:WorkoutModule.state.workout.workout_id,exerciseId:exercise.exercise_id});
+    const data = { workoutId: WorkoutModule.state.workout.workout_id, exerciseId: exercise.exercise_id };
+    if (LifeOS.restSettings) data.options = { rest: LifeOS.restSettings.defaultRestSec };
+    WorkoutModule.state = await api("addFreeExercise", data);
     renderActiveWorkout();
   } catch(e){alert(e.message);}
   finally{WorkoutModule.busy=false;}

@@ -56,6 +56,13 @@ test('local frontend serves assets and isolates production', async t => {
   assert.equal((await fetch(base, { method: 'POST' })).status, 405);
 });
 
+test('local frontend rejects backend configuration outside the loopback HTTP origin', async () => {
+  for (const backendOrigin of ['https://example.test', 'http://localhost:54321',
+    'http://127.0.0.1:54321/path', 'http://127.0.0.1:65536']) {
+    await assert.rejects(createDevServer({ backendOrigin }), /origin|port/i);
+  }
+});
+
 test('RPG screens hide retired finance fields and preserve existing progress', async () => {
   const node = () => ({
     children: [],

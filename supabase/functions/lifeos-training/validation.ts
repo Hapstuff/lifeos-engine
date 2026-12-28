@@ -50,7 +50,8 @@ const reads: Record<string, Shape> = {
   getPreviousResults: { required: { planExerciseId: uuid } },
   getTrainingHistory: history, getWorkoutHistory: history,
   getTrainingHistoryDetails: { required: { workoutId: uuid } },
-  getTrainingStats: period, getMuscleGroupStats: period, getPersonalRecords: {}, getWeeklyReport: {},
+  getTrainingStats: { optional: { days: number(0, 3650) } },
+  getMuscleGroupStats: period, getPersonalRecords: {}, getWeeklyReport: {},
   getExerciseProgress: exerciseHistory, getExerciseHistory: exerciseHistory,
   getBodyMetrics: { optional: { offset: number(0, 1000000), limit: number(1, 50) } }
 };

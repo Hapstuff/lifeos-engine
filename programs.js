@@ -716,10 +716,11 @@ function renderAddExerciseForm(dayId) {
         );
 
         rest.input.value =
+          LifeOS.restSettings?.defaultRestSec ?? (
           item.default_rest_sec === "" ||
           item.default_rest_sec == null
             ? 120
-            : item.default_rest_sec;
+            : item.default_rest_sec);
 
         const bodyweight =
           item.tracking_type === "reps";

@@ -157,6 +157,7 @@ function restText(id, text) {
 function activateRestTimer(timer) {
 
   if (
+    LifeOS.restSettings?.restTimerEnabled === false ||
     !timer ||
     timer.status === "completed" ||
     !timer.setId

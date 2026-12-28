@@ -11,6 +11,8 @@
     "test:auth": "node --test tests/telegram-auth.test.mjs",
     "test:core": "node --test tests/lifeos-core.test.mjs",
     "test:training": "node --test tests/lifeos-training.test.mjs",
+    "test:rpg": "node --test tests/lifeos-rpg.test.mjs",
+    "test:social": "node --test tests/lifeos-social.test.mjs",
     "supabase:start": "npx --yes supabase@3.8.0 start",
     "supabase:stop": "npx --yes supabase@3.8.0 stop",
     "migration:export": "node scripts/migration/export-sheets.mjs",

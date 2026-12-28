@@ -381,7 +381,7 @@
   </style>
 
   <link rel="stylesheet" href="workout.css?v=1.0.0">
-  <link rel="stylesheet" href="settings.css?v=1.0.0">
+  <link rel="stylesheet" href="settings.css?v=1.1.0">
   <link rel="stylesheet" href="streak.css?v=1.3.1">
 <link rel="stylesheet" href="friends.css?v=1.3.0">
 <link rel="stylesheet" href="skills.css?v=1.0.0">
@@ -594,7 +594,14 @@
 
 <section id="screen-account-settings" class="screen">
 <header class="page-header"><button class="back-button" onclick="goBack()">‹</button><div class="page-title">Настройки</div></header>
-<div class="section-title">АККАУНТ</div><button class="account-action" onclick="openPrivacySettings()">Приватность<small>Видимость профиля и показателей</small></button><button class="account-action" onclick="openBlockedSettings()">Заблокированные пользователи<small>Управление блокировками</small></button><div class="section-title">СИСТЕМА</div><button class="account-action" onclick="openAccountExport()">Данные и экспорт<small>История и статистика в Excel</small></button>
+<div class="section-title">АККАУНТ</div><button class="account-action" onclick="openPrivacySettings()">Приватность<small>Видимость профиля и показателей</small></button><button class="account-action" onclick="openBlockedSettings()">Заблокированные пользователи<small>Управление блокировками</small></button><div class="section-title">СИСТЕМА</div><button class="account-action" id="account-export-action" onclick="openAccountExport()">Данные и экспорт<small>История и статистика в Excel</small></button>
+<form class="account-panel" id="rest-settings-form" hidden>
+  <h3>Отдых между подходами</h3>
+  <label class="account-check"><input name="enabled" type="checkbox">Показывать таймер отдыха</label>
+  <label>Отдых по умолчанию, сек. <input name="seconds" type="number" min="0" max="3600" step="1" required></label>
+  <button type="submit" class="refresh-button">Сохранить</button>
+  <p id="rest-settings-status" role="status"></p>
+</form>
 <div class="account-panel">Версия LifeOS: <strong id="account-settings-version"></strong></div>
 </section>
 <section id="screen-privacy-settings" class="screen"><header class="page-header"><button class="back-button" onclick="goBack()">‹</button><div class="page-title">Приватность</div></header><p id="privacy-status" role="status"></p><div id="privacy-content"></div><button class="refresh-button" onclick="loadPrivacySettings()">Обновить</button></section><section id="screen-blocked-settings" class="screen"><header class="page-header"><button class="back-button" onclick="goBack()">‹</button><div class="page-title">Блокировки</div></header><p id="blocked-status" role="status"></p><div id="blocked-content"></div><button class="refresh-button" onclick="loadBlockedSettings()">Обновить</button></section><section id="screen-account-export" class="screen">
@@ -646,19 +653,21 @@
 <p id="fr-status" role="status" aria-live="polite"></p><div id="fr-list"></div></section>
 <section id="screen-notifications" class="screen"><header class="page-header"><button class="back-button" onclick="goBack()">‹</button><div class="page-title">Уведомления</div></header><div class="fr-actions"><button class="fr-button" onclick="loadNotifications()">Обновить</button><button class="fr-button" onclick="readAllNotifications()">Прочитать все</button></div><p id="sn-status" role="status"></p><div id="sn-list"></div></section>
 <section id="screen-friend-profile" class="screen"><header class="page-header"><button class="back-button" onclick="goBack()" aria-label="Назад">‹</button><div class="page-title">Профиль друга</div></header><button type="button" class="fr-button" onclick="fpLoad()">Обновить</button><p id="fp-status" role="status" aria-live="polite"></p><div id="fp-content"></div></section>
-<script src="exercise-icons.js?v=2.2.0"></script>
-<script src="app.js?v=2.0.0-dev1"></script>
+<!-- LifeOS local backend configuration -->
+<script src="exercise-icons.js?v=2.3.0"></script>
+<script src="backend-client.js?v=1.0.0"></script>
+<script src="app.js?v=2.0.0-dev2"></script>
 <script src="exercises.js?v=2.0.0"></script>
-<script src="programs.js?v=2.2.0"></script>
-<script src="workout.js?v=2.5.0"></script>
+<script src="programs.js?v=2.3.0"></script>
+<script src="workout.js?v=2.6.0"></script>
 <script src="history.js?v=2.0.0"></script>
 <script src="analytics.js?v=2.0.0"></script>
-<script src="rest-timer.js?v=2.1.0"></script>
-<script src="rpg.js?v=1.0.0"></script>
-<script src="quests.js?v=1.0.0"></script>
-<script src="engine.js?v=1.5.1"></script>
+<script src="rest-timer.js?v=2.2.0"></script>
+<script src="rpg.js?v=1.1.0"></script>
+<script src="quests.js?v=1.1.0"></script>
+<script src="engine.js?v=1.6.0"></script>
 
-<script src="settings.js?v=1.3.0"></script>
+<script src="settings.js?v=1.4.0"></script>
 <script src="streak.js?v=1.3.0"></script>
 <script src="friends.js?v=1.4.0"></script>
 <script src="skills.js?v=1.0.1"></script>

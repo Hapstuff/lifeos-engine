@@ -4,6 +4,9 @@ const API_URL =
   "https://script.google.com/macros/s/AKfycbwHra5BxVYEumzKRi1Ljbp9xY1hheIyj7S2WOkmXmQIQI2QRDyi-qpWsn_OjUYJkamZ/exec";
 
 const telegram = window.Telegram?.WebApp;
+const backend = window.LIFEOS_LOCAL_BACKEND
+  ? createLifeOSBackend({ origin: window.LIFEOS_LOCAL_BACKEND, getInitData: () => telegram?.initData })
+  : null;
 
 const LifeOS = {
   version: "1.10.0",
@@ -12,6 +15,7 @@ const LifeOS = {
   programs: [],
   exercises: [],
   activeWorkout: null,
+  restSettings: null,
   initialized: false,
   currentScreen: "home",
   navigation: []
@@ -21,7 +25,20 @@ const LifeOS = {
 // API
 
 async function api(action, data = {}) {
+  const result = backend ? await backend.call(action, data) : await callAppsScript(action, data);
 
+  if (action === "finishWorkout") {
+    if (typeof invalidateAnalyticsCache === "function") invalidateAnalyticsCache();
+    if (typeof RPG !== "undefined") RPG.profile = null;
+    setTimeout(() => refreshCharacterHome(), 500);
+    if (typeof refreshDevelopmentHome === "function") refreshDevelopmentHome();
+    if (typeof refreshStreakHome === "function") refreshStreakHome();
+  }
+
+  return result;
+}
+
+async function callAppsScript(action, data) {
   if (!telegram?.initData) {
     throw new Error("Открой LifeOS через Telegram");
   }
@@ -56,21 +73,6 @@ async function api(action, data = {}) {
 
   if (!result.ok) {
     throw new Error(result.message || "Ошибка сервера");
-  }
-
-  if (action === "finishWorkout") {
-
-    if (typeof invalidateAnalyticsCache === "function") {
-      invalidateAnalyticsCache();
-    }
-
-    if (typeof RPG !== "undefined") {
-      RPG.profile = null;
-    }
-
-    setTimeout(() => refreshCharacterHome(), 500);
-    if(typeof refreshDevelopmentHome === "function") refreshDevelopmentHome();
-    if (typeof refreshStreakHome === "function") refreshStreakHome();
   }
 
   return result.data;
@@ -656,6 +658,9 @@ async function initializeLifeOS() {
     await authenticate();
 
     await loadProfile();
+    if (backend) {
+      LifeOS.restSettings = await api("getRestSettings");
+    }
 
     LifeOS.initialized = true;
     if (typeof refreshSocialHome === "function") refreshSocialHome();

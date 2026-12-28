@@ -8,7 +8,7 @@ function getExerciseIconUrl(exerciseId) {
  return ExerciseIcons.available.has(id) ? ExerciseIcons.basePath + id + ".webp" : null;
 }
 function createExerciseIcon(exercise, size = 72) {
- const id = exercise.exercise_id || exercise.exerciseId;
+ const id = exercise.image_id || exercise.exercise_id || exercise.exerciseId;
  const group = exercise.muscle_group || exercise.muscleGroup;
  const url = getExerciseIconUrl(id);
  const container = document.createElement("div");

@@ -160,7 +160,7 @@ async function rpgLoadHistory() {
 
   while (true) {
     const result = await api("getTrainingHistory", {
-      days: 0,
+      days: backend ? 32 : 0,
       offset,
       limit: 50
     });

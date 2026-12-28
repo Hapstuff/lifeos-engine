@@ -154,7 +154,7 @@ test('training API handles a program, workout, timer, progression and isolated h
   assert.equal(report.stats.distanceM, 2000);
   assert.equal((await call('getExerciseHistory', { exerciseId: dumbbells })).history[0].estimated1RM, 25.3);
   assert.equal((await call('getTrainingStats', {}, { token: tokenB })).workouts, 0);
-  assert.equal((await db.query('select count(*)::int as n from public.xp_ledger')).rows[0].n, 0);
+  assert.equal((await db.query('select sum(xp_amount)::int as xp from public.xp_ledger')).rows[0].xp, 106);
 
   const free = await write('startFreeWorkout');
   const freeId = free.workout.workout_id;

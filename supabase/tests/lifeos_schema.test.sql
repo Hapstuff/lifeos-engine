@@ -81,7 +81,7 @@ select pg_temp.assert_true((
   select count(*) = 23 and bool_and(rowsecurity)
   from pg_tables where schemaname in ('public', 'lifeos_private')
     and not (schemaname = 'lifeos_private' and tablename in (
-      'telegram_auth_replays', 'telegram_sessions', 'training_requests', 'training_completions'
+      'telegram_auth_replays', 'telegram_sessions', 'training_requests', 'training_completions', 'social_requests'
     ))
 ), 'all 23 application tables have RLS');
 select pg_temp.expect_error($q$

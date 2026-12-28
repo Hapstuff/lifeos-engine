@@ -440,6 +440,16 @@ function setupQuestScreen() {
 
 // ЗАГРУЗКА КВЕСТОВ
 
+async function loadQuestProfile() {
+  const [workouts, character] = await Promise.all([
+    rpgLoadHistory(),
+    backend ? api("getCharacterProfile") : null
+  ]);
+  const profile = calculateQuests(workouts, new Date(), LifeOS.user?.timezone || "Europe/Moscow");
+  if (character) profile.totalXP = character.questXP;
+  return profile;
+}
+
 async function openQuests() {
 
   setupQuestScreen();
@@ -457,17 +467,7 @@ async function openQuests() {
 
   try {
 
-    const workouts = await rpgLoadHistory();
-
-    QuestEngine.profile = calculateQuests(
-
-      workouts,
-
-      new Date(),
-
-      LifeOS.user?.timezone ||
-        "Europe/Moscow"
-    );
+    QuestEngine.profile = await loadQuestProfile();
 
     renderQuests();
 
