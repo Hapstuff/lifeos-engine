@@ -289,7 +289,10 @@ function renderRPGProfile() {
 
   const attributes = rpgCard("Характеристики");
 
-  p.attributes.forEach(attribute => {
+  const visibleAttributes = p.attributes.filter(attribute =>
+    attribute.key !== "CAP" && attribute.name !== "Капитал"
+  );
+  visibleAttributes.forEach(attribute => {
     const row = rpgElement("div", "rpg-attribute");
 
     row.append(

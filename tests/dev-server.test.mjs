@@ -1,0 +1,121 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { once } from 'node:events';
+import { readdir, readFile } from 'node:fs/promises';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { createContext, runInContext } from 'node:vm';
+import { createDevServer } from '../scripts/dev-server.mjs';
+
+test('frontend scripts parse', async () => {
+  const root = fileURLToPath(new URL('../', import.meta.url));
+  const files = (await readdir(root)).filter(file => file.endsWith('.js'));
+  assert.ok(files.includes('app.js'));
+  for (const file of files) {
+    const result = spawnSync(process.execPath, ['--check', file], { cwd: root, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr || String(result.error));
+  }
+});
+
+test('local frontend serves assets and isolates production', async t => {
+  const server = await createDevServer();
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const base = `http://127.0.0.1:${server.address().port}`;
+
+  const page = await fetch(base);
+  assert.equal(page.status, 200);
+  assert.match(page.headers.get('content-security-policy'), /connect-src 'none'/);
+  const body = await page.text();
+  assert.match(body, /<title>LifeOS Engine<\/title>/);
+  assert.doesNotMatch(body, /\bfinance\b|Финансы/i);
+  assert.match(body, /openModule\('Training'\)/);
+  assert.match(body, /onclick="openFriends\(\)"/);
+
+  const app = await fetch(base + '/app.js');
+  assert.equal(app.status, 200);
+  assert.doesNotMatch(await app.text(), /\bfinance\b|openFinance/i);
+
+  const assets = [...body.matchAll(/(?:src|href)="([^"]+\.(?:js|css)(?:\?[^"]*)?)"/g)]
+    .map(match => match[1])
+    .filter(path => !/^https?:/.test(path));
+  assert.ok(assets.some(path => path.startsWith('app.js')));
+  for (const path of [...assets, 'assets/exercises/EX0001.webp']) {
+    const result = await fetch(`${base}/${path}`, { method: 'HEAD' });
+    assert.equal(result.status, 200, path);
+    assert.ok(Number(result.headers.get('content-length')) > 0, path);
+  }
+
+  for (const path of [
+    '/.env', '/.git/config', '/docs/infrastructure-audit.md', '/supabase/seed.sql',
+    '/finance.js', '/finance.css'
+  ]) {
+    assert.equal((await fetch(base + path)).status, 404, path);
+  }
+  assert.equal((await fetch(base, { method: 'POST' })).status, 405);
+});
+
+test('RPG screens hide retired finance fields and preserve existing progress', async () => {
+  const node = () => ({
+    children: [],
+    style: { setProperty() {} },
+    append(...children) { this.children.push(...children); },
+    appendChild(child) { this.append(child); },
+    replaceChildren(...children) { this.children = children; },
+    setAttribute() {},
+    get text() { return [this.textContent, ...this.children.map(child => child.text)].join(' '); }
+  });
+  const screen = node();
+  const context = createContext({
+    window: { lifeOSRPGInstalled: true },
+    document: { createElement: node, createElementNS: node, getElementById: () => screen },
+    console: { log() {} },
+    LifeOS: { user: { displayName: 'Dev profile' } },
+    formatNumber: String,
+    openXPJournal() {}
+  });
+  const load = async file => runInContext(
+    await readFile(new URL('../' + file, import.meta.url), 'utf8'), context, { filename: file }
+  );
+  const attributes = ['STR', 'END', 'DIS', 'INT', 'MAS'].map(key => ({ key, name: key, value: 1 }));
+  const cap = { key: 'CAP', name: 'Капитал', value: 9 };
+  const training = {
+    skill_id: 'SK001', name: 'Силовые тренировки', source_module: 'training',
+    attribute_key: 'STR', is_active: true, totalXP: 5, level: 1, currentXP: 5, requiredXP: 100
+  };
+  const retired = {
+    ...training, skill_id: 'SK004', name: 'Финансовая грамотность',
+    source_module: 'finance', attribute_key: 'CAP', totalXP: 99
+  };
+  const profile = { level: 2, totalXP: 135, currentXP: 35, requiredXP: 110, percent: 32, achievements: [] };
+  const rank = { level: 2, totalXP: 135, progressPercent: 32, currentRank: { id: 'E', name: 'Новичок' } };
+  const publicProfile = { ...profile, attributes: [...attributes, { name: cap.name, value: cap.value }] };
+  await load('rpg.js');
+  context.profile = publicProfile;
+  runInContext('RPG.profile = profile; renderRPGProfile()', context);
+  assert.match(screen.text, /135 XP/);
+  assert.doesNotMatch(screen.text, /Капитал/);
+
+  await load('skills.js');
+  await load('character.js');
+  for (const development of [
+    { attributes: [...attributes, cap], skills: [training, retired], rank },
+    { attributes, skills: [training], rank }
+  ]) {
+    Object.assign(context, { profile, development, screen });
+    runInContext('chRender(screen, profile, development)', context);
+    assert.match(screen.text, /135 XP/);
+    assert.match(screen.text, /MAS/);
+    assert.match(screen.text, /Силовые тренировки/);
+    assert.doesNotMatch(screen.text, /CAP|Капитал|Финансовая грамотность/);
+  }
+
+  context.items = [training, { ...retired, is_active: false }];
+  runInContext('skillsRender(items, screen)', context);
+  assert.match(screen.text, /1 \/ 1/);
+  assert.doesNotMatch(screen.text, /Финансовая грамотность/);
+
+  context.development = { attributes: [...attributes.slice(1), cap], skills: [training], rank };
+  assert.throws(() => runInContext('chRender(screen, profile, development)', context), /Некорректные характеристики/);
+});

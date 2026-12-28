@@ -355,8 +355,6 @@ function openModule(module) {
 
   hapticFeedback();
 
-  if (module === "Finance") { openFinance(); return; }
-
   if (module === "Training") {
     openTraining();
     return;
@@ -371,7 +369,6 @@ function openModule(module) {
   }
 
   const names = {
-    Finance: "Финансы",
     Goals: "Цели",
     Habits: "Привычки",
     Health: "Здоровье",

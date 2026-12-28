@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+node_modules/
+/supabase/.temp/
+/supabase/.branches/
+.clasp.json
+.clasprc.json
+/private/
