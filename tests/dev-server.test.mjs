@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { readdir, readFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { createContext, runInContext } from 'node:vm';
@@ -61,6 +62,42 @@ test('local frontend rejects backend configuration outside the loopback HTTP ori
     'http://127.0.0.1:54321/path', 'http://127.0.0.1:65536']) {
     await assert.rejects(createDevServer({ backendOrigin }), /origin|port/i);
   }
+});
+
+test('test preview proxies XLSX on the page origin and exposes only LifeOS Edge routes', async t => {
+  const calls = [];
+  const upstream = createServer(async (request, response) => {
+    let body = '';
+    for await (const chunk of request) body += chunk;
+    calls.push({ path: request.url, auth: request.headers.authorization, body });
+    response.writeHead(200, {
+      'content-type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'content-disposition': 'attachment; filename="lifeos-export.xlsx"'
+    }).end(Buffer.from([0x50, 0x4b, 0x03, 0x04]));
+  });
+  async function listen(server) {
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    t.after(() => new Promise(resolve => server.close(resolve)));
+    return 'http://127.0.0.1:' + server.address().port;
+  }
+  const backendOrigin = await listen(upstream);
+  const webOrigin = await listen(await createDevServer({ backendOrigin, proxyBackend: true }));
+  const page = await fetch(webOrigin);
+  assert.match(page.headers.get('content-security-policy'), /connect-src 'self'/);
+  assert.match(await page.text(), /LIFEOS_LOCAL_BACKEND = window\.location\.origin/);
+  const path = '/functions/v1/lifeos-core/export/xlsx';
+  const headers = { authorization: 'Bearer synthetic', 'content-type': 'application/json' };
+  const body = '{"period":"all","sheets":["profile"]}';
+  const file = await fetch(webOrigin + path, { method: 'POST', headers, body });
+  assert.equal(file.status, 200);
+  assert.match(file.headers.get('content-disposition'), /lifeos-export\.xlsx/);
+  assert.equal(file.headers.get('cache-control'), 'no-store');
+  assert.deepEqual([...new Uint8Array(await file.arrayBuffer())], [0x50, 0x4b, 0x03, 0x04]);
+  for (const blocked of ['/rest/v1/users', '/auth/v1/settings', '/functions/v1/unknown', path + '?route=other', '/.env']) {
+    assert.equal((await fetch(webOrigin + blocked)).status, 404, blocked);
+  }
+  assert.deepEqual(calls, [{ path, auth: headers.authorization, body }]);
 });
 
 test('RPG screens hide retired finance fields and preserve existing progress', async () => {

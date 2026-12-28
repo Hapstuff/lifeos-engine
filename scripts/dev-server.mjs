@@ -3,6 +3,8 @@ import { readdir, readFile } from 'node:fs/promises';
 import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadEnvFile } from 'node:process';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const contentTypes = new Map([
@@ -12,14 +14,42 @@ const contentTypes = new Map([
   ['.webp', 'image/webp']
 ]);
 
-export async function createDevServer({ backendOrigin } = {}) {
+const edgePath = /^\/functions\/v1\/(?:telegram-auth(?:\/logout)?|lifeos-(?:training|rpg|social)|lifeos-core\/(?:profile|settings|export\/(?:preview|xlsx)))$/;
+
+async function proxyEdgeRequest(request, response, backendOrigin) {
+  const headers = {};
+  for (const key of ['authorization', 'content-type', 'origin']) {
+    if (typeof request.headers[key] === 'string') headers[key] = request.headers[key];
+  }
+  try {
+    const upstream = await fetch(backendOrigin + request.url, {
+      method: request.method, headers, redirect: 'error', signal: AbortSignal.timeout(20000),
+      ...(request.method === 'POST' || request.method === 'PATCH'
+        ? { body: Readable.toWeb(request), duplex: 'half' } : {})
+    });
+    for (const key of ['content-type', 'content-disposition', 'allow']) {
+      const value = upstream.headers.get(key);
+      if (value) response.setHeader(key, value);
+    }
+    response.writeHead(upstream.status);
+    if (upstream.body) await pipeline(upstream.body, response);
+    else response.end();
+  } catch {
+    if (!response.headersSent) response.writeHead(502).end();
+    else response.destroy();
+  }
+}
+
+export async function createDevServer({ backendOrigin, proxyBackend = false } = {}) {
+  if (proxyBackend && !backendOrigin) throw new Error('Backend proxy requires a local backend origin');
   if (backendOrigin && !/^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(backendOrigin)) {
     throw new Error('LIFEOS_DEV_BACKEND_ORIGIN must use http://127.0.0.1 and an explicit port');
   }
   if (backendOrigin && Number(backendOrigin.split(':').at(-1)) > 65535) {
     throw new Error('Invalid local backend port');
   }
-  const backendScript = backendOrigin && `<script>window.LIFEOS_LOCAL_BACKEND = ${JSON.stringify(backendOrigin)};</script>`;
+  const clientOrigin = proxyBackend ? 'window.location.origin' : JSON.stringify(backendOrigin);
+  const backendScript = backendOrigin && `<script>window.LIFEOS_LOCAL_BACKEND = ${clientOrigin};</script>`;
   const entries = await readdir(root, { withFileTypes: true });
   const routes = new Map([['/', 'index.html']]);
   for (const entry of entries) {
@@ -38,10 +68,19 @@ export async function createDevServer({ backendOrigin } = {}) {
     response.setHeader('Cache-Control', 'no-store');
     response.setHeader('X-Content-Type-Options', 'nosniff');
     response.setHeader('Content-Security-Policy',
-      `default-src 'self'; connect-src ${backendOrigin || "'none'"}; ` +
+      `default-src 'self'; connect-src ${proxyBackend ? "'self'" : backendOrigin || "'none'"}; ` +
       `script-src 'self' 'unsafe-inline'${backendOrigin ? ' https://telegram.org/js/telegram-web-app.js' : ''}; ` +
       "style-src 'self' 'unsafe-inline'; img-src 'self' data:; form-action 'none'; " +
       "base-uri 'none'; frame-ancestors 'none'; object-src 'none'");
+
+    if (proxyBackend && edgePath.test(request.url)) {
+      if (!['GET', 'POST', 'PATCH'].includes(request.method)) {
+        response.writeHead(405, { Allow: 'GET, POST, PATCH' }).end();
+        return;
+      }
+      await proxyEdgeRequest(request, response, backendOrigin);
+      return;
+    }
 
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       response.writeHead(405, { Allow: 'GET, HEAD' }).end();
@@ -82,6 +121,9 @@ if (resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
     throw new Error('LIFEOS_DEV_PORT must be an integer from 1 through 65535');
   }
 
-  const server = await createDevServer({ backendOrigin: process.env.LIFEOS_DEV_BACKEND_ORIGIN });
+  const server = await createDevServer({
+    backendOrigin: process.env.LIFEOS_DEV_BACKEND_ORIGIN,
+    proxyBackend: process.env.LIFEOS_DEV_PROXY === '1'
+  });
   server.listen(port, '127.0.0.1', () => console.log(`LifeOS: http://127.0.0.1:${port}/`));
 }
