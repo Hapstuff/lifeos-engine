@@ -1,5 +1,5 @@
 {
   "imports": {
-    "fflate": "npm:fflate@0.8.2"
+    "fflate": "npm:fflate@0.8.4"
   }
 }
