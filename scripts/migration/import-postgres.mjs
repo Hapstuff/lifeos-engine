@@ -5,7 +5,7 @@ import { snapshotPath, validateSnapshot } from './validate-snapshot.mjs';
 
 // Payload uses hex so source text never becomes executable SQL. Identifiers
 // come from the validator's fixed table and column mappings.
-function recordsSql(table, records) {
+export function recordsSql(table, records) {
   const hex = Buffer.from(JSON.stringify(records)).toString('hex');
   return `jsonb_populate_recordset(null::${table}, convert_from(decode('${hex}', 'hex'), 'UTF8')::jsonb)`;
 }
