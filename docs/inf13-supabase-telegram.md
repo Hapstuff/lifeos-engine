@@ -40,7 +40,7 @@ node scripts/inf13-gateway-check.mjs
 
 Сборка для отдельного проекта Cloudflare Pages выполняется через `npm run build:pages-preview`. Каталог публикации — `dist/lifeos-preview`, исходная ветка — `infrastructure-2.0`. Развёртывание читает только публичные файлы frontend. Pages Function проксирует разрешённые Edge-маршруты на проект, заданный через `LIFEOS_PREVIEW_SUPABASE_REF`. Значение должно указывать на новый изолированный проект. Прокси отклоняет идентификатор существующего LifeOS dev.
 
-После создания новых проектов примените миграции и разверните пять Edge Functions в новом Supabase. На сервере задайте `LIFEOS_AUTH_ORIGIN` равным HTTPS origin проекта Pages и сохраните токен только тестового бота в `LIFEOS_TELEGRAM_BOT_TOKEN`. Перед изменением меню бота проверьте полную загрузку HTML и ресурсов с браузерными заголовками, HTTP 404 прямого маршрута PostgREST и ответ Edge Function через Pages. В локальном прогоне прошли 27 тестов. Облачная проверка ожидает авторизации Supabase и Cloudflare.
+Проект Pages `lifeos-engine` привязан к `Hapstuff/lifeos-engine`, ветка `infrastructure-2.0`. Его адрес — `https://lifeos-engine.pages.dev`. В отдельном Supabase `bgkxfmnhibtxbgqnoola` применены десять миграций и развёрнуты пять Edge Functions. Для Telegram Auth настроены origin Pages и токен отдельного тестового бота. Связь Pages с новым Supabase задана переменной `LIFEOS_PREVIEW_SUPABASE_REF` и вступает в силу после сборки. Google Sheets и пользовательские данные не импортировались. Вход и скачивание XLSX в живом Telegram остаются критериями приёмки.
 
 ### Проверки временных туннелей
 
