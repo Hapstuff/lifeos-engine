@@ -28,6 +28,7 @@ test('local frontend serves assets and isolates production', async t => {
   const page = await fetch(base);
   assert.equal(page.status, 200);
   assert.match(page.headers.get('content-security-policy'), /connect-src 'none'/);
+  assert.match(page.headers.get('content-security-policy'), /frame-ancestors 'none';/);
   const body = await page.text();
   assert.match(body, /<title>LifeOS Engine<\/title>/);
   assert.doesNotMatch(body, /\bfinance\b|Финансы/i);
@@ -83,8 +84,11 @@ test('test preview proxies XLSX on the page origin and exposes only LifeOS Edge 
   }
   const backendOrigin = await listen(upstream);
   const webOrigin = await listen(await createDevServer({ backendOrigin, proxyBackend: true }));
-  const page = await fetch(webOrigin);
+  const page = await fetch(webOrigin, { headers: { 'accept-encoding': 'gzip' } });
   assert.match(page.headers.get('content-security-policy'), /connect-src 'self'/);
+  assert.match(page.headers.get('content-security-policy'), /frame-ancestors https:\/\/web\.telegram\.org;/);
+  assert.equal(page.headers.get('content-encoding'), 'gzip');
+  assert.equal(page.headers.get('vary'), 'Accept-Encoding');
   assert.match(await page.text(), /LIFEOS_LOCAL_BACKEND = window\.location\.origin/);
   const path = '/functions/v1/lifeos-core/export/xlsx';
   const headers = { authorization: 'Bearer synthetic', 'content-type': 'application/json' };

@@ -8,9 +8,10 @@ assert.match(port, /^[1-9]\d{0,4}$/);
 assert.ok(Number(port) <= 65535, 'Invalid gateway port');
 assert.ok(token?.startsWith('synthetic-inf13-'), 'Set LIFEOS_INF13_SYNTHETIC_TOKEN to a dedicated synthetic token');
 const base = 'http://127.0.0.1:' + port + '/functions/v1/';
+const allowedOrigin = 'http://127.0.0.1:4173';
 
-async function request(path, { session, data, method = 'POST', status = 200 } = {}) {
-  const headers = { origin: 'http://127.0.0.1:4173' };
+async function request(path, { session, data, method = 'POST', status = 200, origin = allowedOrigin } = {}) {
+  const headers = { origin };
   if (data !== undefined) headers['content-type'] = 'application/json';
   if (session) headers.authorization = 'Bearer ' + session;
   const response = await fetch(base + path, { method, headers, body: JSON.stringify(data),
@@ -34,13 +35,30 @@ function initData(id, name) {
 
 async function login(id, name) {
   const response = await request('telegram-auth', { data: { initData: initData(id, name) } });
-  assert.equal(response.headers.get('access-control-allow-origin'), 'http://127.0.0.1:4173');
+  // Local Kong can replace the upstream CORS header with a wildcard.
+  assert.ok([allowedOrigin, '*'].includes(response.headers.get('access-control-allow-origin')));
   const { token: session } = await response.json();
   assert.ok(typeof session === 'string' && session.length > 0, 'Missing LifeOS session');
   return session;
 }
 
 const account = 8_000_000_000_000 + randomBytes(4).readUInt32BE();
+const denied = await request('telegram-auth', {
+  data: { initData: initData(account, 'INF13 Synthetic A') },
+  origin: 'https://example.invalid',
+  status: 403
+});
+assert.equal((await denied.json()).error, 'origin_not_allowed');
+const preflight = await fetch(base + 'lifeos-core/export/xlsx', {
+  method: 'OPTIONS',
+  headers: { origin: allowedOrigin, 'access-control-request-method': 'POST',
+    'access-control-request-headers': 'authorization,content-type' },
+  redirect: 'error',
+  signal: AbortSignal.timeout(15000)
+});
+assert.ok(preflight.ok);
+const allowedHeaders = preflight.headers.get('access-control-allow-headers')?.toLowerCase().split(/,\s*/) ?? [];
+assert.ok(allowedHeaders.includes('authorization') && allowedHeaders.includes('content-type'));
 const alice = await login(account, 'INF13 Synthetic A');
 const bob = await login(account + 1, 'INF13 Synthetic B');
 const profile = await request('lifeos-core/profile', { method: 'GET', session: alice });

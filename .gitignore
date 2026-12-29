@@ -7,3 +7,4 @@ node_modules/
 .clasp.json
 .clasprc.json
 /private/
+/dist/lifeos-preview/

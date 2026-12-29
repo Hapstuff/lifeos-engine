@@ -5,8 +5,11 @@ import { fileURLToPath } from 'node:url';
 import { loadEnvFile } from 'node:process';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
+import { promisify } from 'node:util';
+import { gzip } from 'node:zlib';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+const compress = promisify(gzip);
 const contentTypes = new Map([
   ['.html', 'text/html; charset=utf-8'],
   ['.css', 'text/css; charset=utf-8'],
@@ -71,7 +74,7 @@ export async function createDevServer({ backendOrigin, proxyBackend = false } = 
       `default-src 'self'; connect-src ${proxyBackend ? "'self'" : backendOrigin || "'none'"}; ` +
       `script-src 'self' 'unsafe-inline'${backendOrigin ? ' https://telegram.org/js/telegram-web-app.js' : ''}; ` +
       "style-src 'self' 'unsafe-inline'; img-src 'self' data:; form-action 'none'; " +
-      "base-uri 'none'; frame-ancestors 'none'; object-src 'none'");
+      `base-uri 'none'; frame-ancestors ${proxyBackend ? 'https://web.telegram.org' : "'none'"}; object-src 'none'`);
 
     if (proxyBackend && edgePath.test(request.url)) {
       if (!['GET', 'POST', 'PATCH'].includes(request.method)) {
@@ -98,10 +101,19 @@ export async function createDevServer({ backendOrigin, proxyBackend = false } = 
       const body = backendScript && file === 'index.html'
         ? Buffer.from(source.toString().replace('<!-- LifeOS local backend configuration -->', backendScript))
         : source;
+      const type = contentTypes.get(extname(file));
+      const compressible = proxyBackend && type.startsWith('text/');
+      if (compressible) response.setHeader('Vary', 'Accept-Encoding');
+      const acceptsGzip = request.headers['accept-encoding']?.split(',').some(entry => {
+        const [encoding, quality] = entry.trim().toLowerCase().split(';');
+        return encoding.trim() === 'gzip' && (quality === undefined || !/^\s*q\s*=\s*0(?:\.0*)?\s*$/.test(quality));
+      });
+      const encoded = compressible && acceptsGzip ? await compress(body) : body;
+      if (encoded !== body) response.setHeader('Content-Encoding', 'gzip');
       response.writeHead(200, {
-        'Content-Type': contentTypes.get(extname(file)),
-        'Content-Length': body.length
-      }).end(request.method === 'HEAD' ? undefined : body);
+        'Content-Type': type,
+        'Content-Length': encoded.length
+      }).end(request.method === 'HEAD' ? undefined : encoded);
     } catch (error) {
       console.error('Cannot read local asset', file, error.code);
       response.writeHead(500).end();

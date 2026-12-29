@@ -7,6 +7,7 @@
   },
   "scripts": {
     "dev": "node scripts/dev-server.mjs",
+    "build:pages-preview": "node scripts/build-pages-preview.mjs",
     "test": "node --test",
     "test:auth": "node --test tests/telegram-auth.test.mjs",
     "test:core": "node --test tests/lifeos-core.test.mjs",
