@@ -10,6 +10,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { createDevServer } from '../scripts/dev-server.mjs';
 import { createAuthHandler } from '../supabase/functions/telegram-auth/index.ts';
 import { createCoreHandler } from '../supabase/functions/lifeos-core/index.ts';
+import { createExportTickets } from '../supabase/functions/lifeos-core/export-tickets.ts';
 import { createTrainingHandler } from '../supabase/functions/lifeos-training/index.ts';
 import { createRpgHandler } from '../supabase/functions/lifeos-rpg/index.ts';
 import { createSocialHandler } from '../supabase/functions/lifeos-social/index.ts';
@@ -99,7 +100,8 @@ test('existing frontend connects to all five handlers through local HTTP and a c
   };
   const options = { rpc, allowedOrigin: frontendOrigin };
   routes.set('telegram-auth', await createAuthHandler({ ...options, botToken }));
-  routes.set('lifeos-core', createCoreHandler(options));
+  const exportTicketKey = '21'.repeat(32);
+  routes.set('lifeos-core', createCoreHandler({ ...options, exportTicketKey }));
   routes.set('lifeos-training', createTrainingHandler(options));
   routes.set('lifeos-rpg', createRpgHandler(options));
   routes.set('lifeos-social', createSocialHandler(options));
@@ -221,6 +223,25 @@ test('existing frontend connects to all five handlers through local HTTP and a c
   assert.match(workouts, /t="inlineStr"[^]*=1\+1 &lt;тест&gt; &amp;/);
   assert.doesNotMatch(workouts, /<f[ >]|Athlete B/);
   assert.match(strFromU8(workbook['xl/worksheets/sheet4.xml']), /<v>12<\/v>/);
+  const webOrigin = 'https://web.telegram.org';
+  const { path } = await a.api('getAccountXlsxTicket', selection);
+  const ticketUrl = backendOrigin + path;
+  const head = await fetch(ticketUrl, { method: 'HEAD', headers: { origin: webOrigin } });
+  assert.equal(head.status, 200);
+  assert.equal(await head.text(), '');
+  const nativeDownload = await fetch(ticketUrl, { headers: { origin: webOrigin } });
+  assert.equal(nativeDownload.status, 200);
+  assert.equal(nativeDownload.headers.get('access-control-allow-origin'), webOrigin);
+  assert.equal(nativeDownload.headers.get('cache-control'), 'no-store');
+  assert.match(nativeDownload.headers.get('content-disposition'), /lifeos-export\.xlsx/);
+  const nativeWorkbook = unzipSync(new Uint8Array(await nativeDownload.arrayBuffer()));
+  assert.deepEqual(nativeWorkbook, workbook);
+  assert.equal((await fetch(ticketUrl, { headers: { origin: 'https://other.invalid' } })).status, 403);
+  const damaged = path.replace(/\/file\/([A-Za-z0-9_-])/, (_, char) => '/file/' + (char === 'A' ? 'B' : 'A'));
+  assert.equal((await fetch(backendOrigin + damaged)).status, 404);
+  const expired = await createExportTickets(exportTicketKey).issue('a'.repeat(64), selection, Date.now() - 180000);
+  const expiredPath = `/functions/v1/lifeos-core/export/file/${expired}/lifeos-export.xlsx`;
+  assert.equal((await fetch(backendOrigin + expiredPath)).status, 404);
   for (const invalid of [{ ...selection, userId: user.userId }, { ...selection, sheets: ['finance'] },
     { ...selection, sheets: ['xp', 'xp'] }, { ...selection, period: 'custom', from: '2026-02-30', to: '2026-03-01' }]) {
     await assert.rejects(a.api('getExportPreview', invalid), error => error.status === 400);
@@ -236,11 +257,14 @@ test('existing frontend connects to all five handlers through local HTTP and a c
   assert.equal((await a.api('getExportPreview', { ...dated, from: '2000-01-01', to: '2000-01-01' })).sheets[0].rows, 0);
 
   await db.query("update lifeos_private.telegram_sessions set expires_at=now()-interval '1 second', created_at=now()-interval '2 hours' where user_id=$1", [user.userId]);
+  assert.equal((await fetch(ticketUrl)).status, 404);
   await assert.rejects(a.api('getProfile'), /заново открой Mini App/);
   const callCount = a.calls.length;
   await assert.rejects(a.api('getProfile'), /заново открой Mini App/);
   await assert.rejects(a.api('downloadAccountXlsx', selection), /заново открой Mini App/);
   assert.equal(a.calls.length, callCount);
+  const otherTicket = await b.api('getAccountXlsxTicket', { period: 'all', sheets: ['profile'] });
   await b.api('logout');
+  assert.equal((await fetch(backendOrigin + otherTicket.path)).status, 404);
   await assert.rejects(b.api('getSocialHome'), /заново открой Mini App/);
 });

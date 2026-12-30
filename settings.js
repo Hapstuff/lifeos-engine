@@ -75,6 +75,20 @@ function setupAccountExport() {
     save.hidden=true;
     status.textContent=exportFile?'Формируем Excel…':'Получаем данные…';preview.replaceChildren();
     try {
+      const telegramApp=window.Telegram?.WebApp;
+      if(exportFile && backend && window.location.protocol === 'https:' &&
+          typeof telegramApp?.downloadFile === 'function' && telegramApp.isVersionAtLeast?.('8.0')){
+        const { path }=await api('getAccountXlsxTicket',data);
+        if(request!==AccountExport.request)return;
+        if(!/^\/functions\/v1\/lifeos-core\/export\/file\/[A-Za-z0-9_-]{50,1000}\/lifeos-export\.xlsx$/.test(path)){
+          throw new Error('Сервер вернул некорректную ссылку на Excel.');
+        }
+        telegramApp.downloadFile({url:new URL(path,window.location.origin).href,file_name:'lifeos-export.xlsx'},accepted=>{
+          if(request===AccountExport.request)status.textContent=accepted?'Telegram начал скачивание.':'Скачивание отменено.';
+        });
+        if(status.textContent==='Формируем Excel…')status.textContent='Подтверди скачивание в Telegram.';
+        return;
+      }
       const result=await api(exportFile?(backend?'downloadAccountXlsx':'sendAccountXlsx'):'getExportPreview',data);
       if(request!==AccountExport.request)return;
       if(exportFile && backend){

@@ -42,3 +42,28 @@ test('Pages relay forwards the signed request and streams the Excel download', a
   assert.match(result.headers.get('content-disposition'), /lifeos-export\.xlsx/);
   assert.deepEqual([...new Uint8Array(await result.arrayBuffer())], [0x50, 0x4b]);
 });
+
+test('Pages relay exposes only the native XLSX file route to Telegram Web', async t => {
+  const telegram = 'https://web.telegram.org';
+  const file = '/functions/v1/lifeos-core/export/file/' + 'a'.repeat(75) + '/lifeos-export.xlsx';
+  const fetcher = t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url, `https://${newRef}.supabase.co${file}`);
+    assert.equal(options.headers.get('origin'), telegram);
+    assert.equal(options.headers.get('authorization'), null);
+    return new Response(null, { headers: {
+      'access-control-allow-origin': '*',
+      'access-control-expose-headers': 'Content-Disposition',
+      'content-disposition': 'attachment; filename="lifeos-export.xlsx"',
+      'referrer-policy': 'no-referrer'
+    } });
+  });
+  for (const method of ['GET', 'HEAD', 'OPTIONS']) {
+    const result = await onRequest({ env, request: request(file, { method, headers: { origin: telegram } }) });
+    assert.equal(result.status, 200);
+    assert.equal(result.headers.get('access-control-allow-origin'), telegram);
+    assert.equal(result.headers.get('referrer-policy'), 'no-referrer');
+  }
+  assert.equal((await onRequest({ env, request: request(file, { method: 'POST' }) })).status, 405);
+  assert.equal((await onRequest({ env, request: request(file + '?token=wrong') })).status, 404);
+  assert.equal(fetcher.mock.callCount(), 3);
+});

@@ -17,7 +17,8 @@ const contentTypes = new Map([
   ['.webp', 'image/webp']
 ]);
 
-const edgePath = /^\/functions\/v1\/(?:telegram-auth(?:\/logout)?|lifeos-(?:training|rpg|social)|lifeos-core\/(?:profile|settings|export\/(?:preview|xlsx)))$/;
+const edgePath = /^\/functions\/v1\/(?:telegram-auth(?:\/logout)?|lifeos-(?:training|rpg|social)|lifeos-core\/(?:profile|settings|export\/(?:preview|xlsx|ticket)))$/;
+const exportFilePath = /^\/functions\/v1\/lifeos-core\/export\/file\/[A-Za-z0-9_-]{50,1000}\/lifeos-export\.xlsx$/;
 
 async function proxyEdgeRequest(request, response, backendOrigin) {
   const headers = {};
@@ -30,7 +31,17 @@ async function proxyEdgeRequest(request, response, backendOrigin) {
       ...(request.method === 'POST' || request.method === 'PATCH'
         ? { body: Readable.toWeb(request), duplex: 'half' } : {})
     });
-    for (const key of ['content-type', 'content-disposition', 'allow']) {
+    const responseHeaders = ['content-type', 'content-disposition', 'allow'];
+    if (exportFilePath.test(request.url)) {
+      responseHeaders.push(
+        'access-control-allow-headers', 'access-control-allow-methods',
+        'access-control-expose-headers', 'content-length', 'referrer-policy', 'vary'
+      );
+      if (request.headers.origin === 'https://web.telegram.org' && upstream.ok) {
+        response.setHeader('Access-Control-Allow-Origin', 'https://web.telegram.org');
+      }
+    }
+    for (const key of responseHeaders) {
       const value = upstream.headers.get(key);
       if (value) response.setHeader(key, value);
     }
@@ -76,9 +87,11 @@ export async function createDevServer({ backendOrigin, proxyBackend = false } = 
       "style-src 'self' 'unsafe-inline'; img-src 'self' data:; form-action 'none'; " +
       `base-uri 'none'; frame-ancestors ${proxyBackend ? 'https://web.telegram.org' : "'none'"}; object-src 'none'`);
 
-    if (proxyBackend && edgePath.test(request.url)) {
-      if (!['GET', 'POST', 'PATCH'].includes(request.method)) {
-        response.writeHead(405, { Allow: 'GET, POST, PATCH' }).end();
+    const nativeDownload = exportFilePath.test(request.url);
+    if (proxyBackend && (nativeDownload || edgePath.test(request.url))) {
+      const methods = nativeDownload ? ['GET', 'HEAD', 'OPTIONS'] : ['GET', 'POST', 'PATCH'];
+      if (!methods.includes(request.method)) {
+        response.writeHead(405, { Allow: methods.join(', ') }).end();
         return;
       }
       await proxyEdgeRequest(request, response, backendOrigin);

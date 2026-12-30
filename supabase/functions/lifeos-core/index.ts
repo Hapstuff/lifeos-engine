@@ -2,10 +2,15 @@ import { createHttpContext, readJsonObject } from '../_shared/http.ts';
 import { hashSessionToken, readSessionToken } from '../_shared/lifeos-session.ts';
 import { createServiceRpc, firstRpcRow } from '../_shared/service-rpc.ts';
 import { createWorkbook, exportReport, parseExport } from './account-export.ts';
+import { createExportTickets, ticketPattern } from './export-tickets.ts';
 import type { Rpc } from '../_shared/service-rpc.ts';
 
-type Options = { rpc: Rpc; allowedOrigin?: string };
+type Options = { rpc: Rpc; allowedOrigin?: string; exportTicketKey?: string };
 const maxPatchBytes = 1024;
+const telegramWeb = 'https://web.telegram.org';
+const fileRoute = new RegExp(
+  `^/(?:functions/v1/)?lifeos-core/export/file/(${ticketPattern})/lifeos-export\\.xlsx$`
+);
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 
 function isRestSeconds(value: unknown): value is number {
@@ -41,30 +46,48 @@ function settingsResponse(value: unknown) {
   return { restTimerEnabled: row.rest_timer_enabled, defaultRestSec: row.default_rest_sec };
 }
 
-export function createCoreHandler({ rpc, allowedOrigin }: Options) {
+export function createCoreHandler({ rpc, allowedOrigin, exportTicketKey }: Options) {
+  const tickets = exportTicketKey ? createExportTickets(exportTicketKey) : undefined;
   return async (request: Request): Promise<Response> => {
-    const { originAllowed, respond, respondFile, checkMethod } = createHttpContext(request, allowedOrigin);
-    if (!originAllowed) return respond(403, { error: 'origin_not_allowed' });
     const url = new URL(request.url);
-    const route = /^\/(?:functions\/v1\/)?lifeos-core\/(profile|settings|export\/preview|export\/xlsx)\/?$/.exec(url.pathname)?.[1];
+    const ticket = fileRoute.exec(url.pathname)?.[1];
+    const { originAllowed, respond, respondFile, checkMethod } = createHttpContext(
+      request, ticket && request.headers.get('origin') === telegramWeb ? telegramWeb : allowedOrigin
+    );
+    if (!originAllowed) return respond(403, { error: 'origin_not_allowed' });
+    const route = ticket ? 'export/file' :
+      /^\/(?:functions\/v1\/)?lifeos-core\/(profile|settings|export\/preview|export\/xlsx|export\/ticket)\/?$/.exec(url.pathname)?.[1];
     if (!route) return respond(404, { error: 'not_found' });
     const exporting = route.startsWith('export/');
-    const methodResponse = checkMethod(exporting ? ['POST'] : route === 'profile' ? ['GET'] : ['GET', 'PATCH']);
+    const methodResponse = checkMethod(ticket ? ['GET', 'HEAD'] : exporting ? ['POST'] :
+      route === 'profile' ? ['GET'] : ['GET', 'PATCH']);
     if (methodResponse) return methodResponse;
     if (url.search) return respond(400, { error: 'invalid_request' });
 
     const token = readSessionToken(request);
-    if (!token) return respond(401, { error: 'invalid_session' });
+    if (!ticket && !token) return respond(401, { error: 'invalid_session' });
     try {
       if (exporting) {
-        const input = parseExport(await readJsonObject(request, 1024));
+        const payload = ticket ? null : await readJsonObject(request, 1024);
+        const handle = ticket ? await tickets?.read(ticket) : undefined;
+        if (ticket && !handle) return respond(404, { error: 'invalid_download' });
+        const input = handle?.input ?? parseExport(payload);
         if (!input) return respond(400, { error: 'invalid_export' });
+        const sessionHash = handle?.sessionHash ?? await hashSessionToken(token!);
+        if (route === 'export/ticket') {
+          if (!tickets) return respond(503, { error: 'downloads_unavailable' });
+          const session = firstRpcRow(await rpc('lifeos_core_profile', { p_token_hash: sessionHash }));
+          if (session === undefined) return respond(401, { error: 'invalid_session' });
+          const handle = await tickets.issue(sessionHash, payload!);
+          return respond(200, { path: `/functions/v1/lifeos-core/export/file/${handle}/lifeos-export.xlsx` });
+        }
         const row = firstRpcRow(await rpc('lifeos_account_export', {
-          p_token_hash: await hashSessionToken(token),
+          p_token_hash: sessionHash,
           p_period: input.period, p_from: input.from, p_to: input.to,
           p_sheets: input.selection
         }));
-        if (row === undefined) return respond(401, { error: 'invalid_session' });
+        if (row === undefined) return ticket ? respond(404, { error: 'invalid_download' }) :
+          respond(401, { error: 'invalid_session' });
         const { entries, ...metadata } = exportReport(row, input.selection);
         if (entries.some(({ rows }) => rows.length > 5000) ||
             JSON.stringify(entries).length > 4_000_000) {
@@ -76,13 +99,21 @@ export function createCoreHandler({ rpc, allowedOrigin }: Options) {
           });
         }
         const file = createWorkbook(entries);
-        return respondFile(Uint8Array.from(file).buffer,
+        const download = respondFile(Uint8Array.from(file).buffer,
           'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'lifeos-export.xlsx');
+        if (ticket) {
+          download.headers.set('access-control-allow-origin', telegramWeb);
+          download.headers.set('access-control-expose-headers', 'Content-Disposition');
+          download.headers.set('referrer-policy', 'no-referrer');
+          download.headers.set('content-length', String(file.length));
+          if (request.method === 'HEAD') return new Response(null, { headers: download.headers });
+        }
+        return download;
       }
       const patch = request.method === 'PATCH' ? parsePatch(await readJsonObject(request, maxPatchBytes)) : null;
       if (request.method === 'PATCH' && !patch) return respond(400, { error: 'invalid_settings' });
 
-      const p_token_hash = await hashSessionToken(token);
+      const p_token_hash = await hashSessionToken(token!);
       const name = route === 'profile' ? 'lifeos_core_profile' :
         patch ? 'lifeos_core_patch_settings' : 'lifeos_core_get_settings';
       const row = firstRpcRow(await rpc(name, { p_token_hash, ...patch }));
@@ -98,6 +129,7 @@ if (typeof Deno !== 'undefined') {
   const baseUrl = Deno.env.get('SUPABASE_URL');
   const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   const allowedOrigin = Deno.env.get('LIFEOS_AUTH_ORIGIN');
+  const exportTicketKey = Deno.env.get('LIFEOS_EXPORT_TICKET_KEY');
   if (!baseUrl || !key) throw new Error('Core backend configuration is incomplete');
-  Deno.serve(createCoreHandler({ rpc: createServiceRpc(baseUrl, key), allowedOrigin }));
+  Deno.serve(createCoreHandler({ rpc: createServiceRpc(baseUrl, key), allowedOrigin, exportTicketKey }));
 }

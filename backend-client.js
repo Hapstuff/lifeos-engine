@@ -127,6 +127,8 @@ function createLifeOSBackend({ origin, getInitData, fetchRequest = fetch, newReq
         return protectedRequest("lifeos-core/export/preview", "POST", data);
       case "downloadAccountXlsx":
         return protectedRequest("lifeos-core/export/xlsx", "POST", data, true);
+      case "getAccountXlsxTicket":
+        return protectedRequest("lifeos-core/export/ticket", "POST", data);
       case "getExercises":
         if (!Object.hasOwn(data, "limit") && !Object.hasOwn(data, "offset")) {
           const exercises = [];
