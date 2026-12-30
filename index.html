@@ -385,7 +385,7 @@
   <link rel="stylesheet" href="workout.css?v=1.0.1">
   <link rel="stylesheet" href="settings.css?v=1.1.1">
   <link rel="stylesheet" href="streak.css?v=1.3.2">
-<link rel="stylesheet" href="friends.css?v=1.3.1">
+<link rel="stylesheet" href="friends.css?v=1.4.0">
 <link rel="stylesheet" href="skills.css?v=1.0.1">
 <link rel="stylesheet" href="character.css?v=2.0.1">
 <link rel="stylesheet" href="design-system.css?v=2.2.0">
@@ -660,7 +660,7 @@
 <form id="fr-search" class="fr-search" onsubmit="frSearch(event)" hidden><input id="fr-query" aria-label="Имя или LifeOS ID" placeholder="Имя или LifeOS ID" maxlength="100" minlength="2" required><button class="fr-button" type="submit">Найти</button></form>
 <p id="fr-status" role="status" aria-live="polite"></p><div id="fr-list"></div></section>
 <section id="screen-notifications" class="screen"><header class="page-header"><button class="back-button" onclick="goBack()">‹</button><div class="page-title">Уведомления</div></header><div class="fr-actions"><button class="fr-button" onclick="loadNotifications()">Обновить</button><button class="fr-button" onclick="readAllNotifications()">Прочитать все</button></div><p id="sn-status" role="status"></p><div id="sn-list"></div></section>
-<section id="screen-friend-profile" class="screen"><header class="page-header"><button class="back-button" onclick="goBack()" aria-label="Назад">‹</button><div class="page-title">Профиль друга</div></header><button type="button" class="fr-button" onclick="fpLoad()">Обновить</button><p id="fp-status" role="status" aria-live="polite"></p><div id="fp-content"></div></section>
+<section id="screen-friend-profile" class="screen"><header class="page-header"><button class="back-button" onclick="goBack()" aria-label="Назад">‹</button><div class="page-title">Профиль друга</div><button type="button" class="fr-button fp-refresh" onclick="fpLoad()">Обновить</button></header><p id="fp-status" role="status" aria-live="polite"></p><div id="fp-content"></div></section>
 <!-- LifeOS local backend configuration -->
 <script src="exercise-icons.js?v=2.3.0"></script>
 <script src="backend-client.js?v=1.1.0"></script>
@@ -677,7 +677,7 @@
 
 <script src="settings.js?v=1.5.0"></script>
 <script src="streak.js?v=1.3.0"></script>
-<script src="friends.js?v=1.4.0"></script>
+<script src="friends.js?v=1.5.0"></script>
 <script src="skills.js?v=1.0.1"></script>
 <script src="character.js?v=2.0.1"></script>
 <script src="development-home.js?v=2.0.0"></script>

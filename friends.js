@@ -17,34 +17,86 @@ function frSearch(event){event.preventDefault();if(FriendsUI.busy)return;Friends
 // Friend profile: fresh authorized snapshot on every request.
 const FriendProfileUI={id:null,weeks:12,offset:0,request:0};
 function openFriendProfile(id){if(FriendsUI.busy||!LifeOS.initialized)return;FriendProfileUI.id=id;FriendProfileUI.weeks=12;FriendProfileUI.offset=0;showScreen('friend-profile');fpLoad();}
-function fpSection(root,title){const card=frEl('div',undefined,'fr-card');card.append(frEl('h3',title));root.append(card);return card;}
+function fpSection(root,title){
+  const card=frEl('section',undefined,'fp-card');
+  card.append(frEl('h2',title));
+  root.append(card);
+  return card;
+}
 function fpLine(root,label,value){const row=frEl('div',undefined,'fp-line');row.append(frEl('span',label),frEl('strong',String(value??'—')));root.append(row);}
 function fpChange(weeks,offset){FriendProfileUI.weeks=weeks;FriendProfileUI.offset=offset;fpLoad();}
 async function fpLoad(){const state=FriendProfileUI,seq=++state.request,id=state.id,weeks=state.weeks,offset=state.offset,root=document.getElementById('fp-content'),status=document.getElementById('fp-status');root.replaceChildren();status.textContent='Загрузка…';try{const data=await api('getFriendSocialProfile',{publicId:id,weeks,offset,limit:20});if(seq!==state.request||LifeOS.currentScreen!=='friend-profile')return;fpRender(root,data,weeks,offset);status.textContent='';}catch(e){if(seq!==state.request||LifeOS.currentScreen!=='friend-profile')return;root.replaceChildren();status.textContent='Профиль недоступен. '+(e.message||'Повтори запрос.');}}
 function fpRender(root,d,weeks,offset){
- const p=d.profile,head=fpSection(root,p.displayName||'LifeOS');head.append(frEl('span',(p.displayName||'?').slice(0,1).toUpperCase(),'fr-avatar'),frEl('p',p.publicId));if(p.bio)head.append(frEl('p',p.bio));
- const compare=fpSection(root,'Сравнение');compare.append(frButton('Сравнить со мной',()=>fcLoad(compare,30,FriendProfileUI.id))); 
- const section=(title,key,render)=>{const c=fpSection(root,title);if(d[key]==null)c.append(frEl('p','Скрыто настройками приватности'));else render(c,d[key]);};
+ const p=d.profile;
+ const head=frEl('section',undefined,'fp-card fp-profile');
+ const identity=frEl('div',undefined,'fp-identity');
+ const name=p.displayName||'LifeOS';
+ const avatar=frEl('span',Array.from(name)[0].toLocaleUpperCase('ru'),'fr-avatar');
+ avatar.setAttribute('aria-hidden','true');
+ const info=frEl('div',undefined,'fp-person');
+ info.append(frEl('h2',name),frEl('small',p.publicId));
+ identity.append(avatar,info);
+ head.append(identity);
+ if(p.bio)head.append(frEl('p',p.bio,'fp-bio'));
+ root.append(head);
+ const section=(title,key,render)=>{
+   const card=fpSection(root,title);
+   if(d[key]==null)card.append(frEl('p','Скрыто настройками приватности','fp-note'));
+   else render(card,d[key]);
+ };
  section('Персонаж','xp',(c,x)=>{fpLine(c,'Уровень',x.level);fpLine(c,'Общий XP',x.totalXP);if(Number.isFinite(x.currentXP)&&x.requiredXP>0){const bar=frEl('progress');bar.max=x.requiredXP;bar.value=x.currentXP;bar.setAttribute('aria-label','Прогресс уровня');c.append(bar,frEl('small',x.currentXP+' / '+x.requiredXP+' XP'));}});
  section('Ранг','rank',(c,x)=>fpLine(c,x.id,x.name));
+ const compare=fpSection(root,'Сравнение');
+ compare.classList.add('fp-comparison');
+ compare.append(frButton('Сравнить со мной',()=>fcLoad(compare,30,p.publicId)));
  section('Навыки','skills',(c,x)=>x.forEach(s=>fpLine(c,s.name,'LVL '+s.level+' · '+s.currentXP+' / '+s.requiredXP+' XP')));
  section('Характеристики','attributes',(c,x)=>x.forEach(a=>fpLine(c,a.name,a.value)));
  section('Дисциплина','streak',(c,x)=>{fpLine(c,'Текущая серия, нед.',x.currentStreak);fpLine(c,'Лучшая серия, нед.',x.bestStreak);});
  section('Достижения','achievements',(c,x)=>{if(!x.length)c.append(frEl('p','Пока нет достижений'));x.forEach(a=>c.append(frEl('p','🏆 '+a.name)));});
- section('Календарь активности','activity',(c,x)=>{fpLine(c,'Всего тренировок',x.totalWorkouts);fpLine(c,'Последняя тренировка',x.lastWorkoutDate);const tabs=frEl('div',undefined,'fr-actions');[4,12,26,52].forEach(w=>{const b=frButton(w+' нед.',()=>fpChange(w,offset));b.setAttribute('aria-pressed',String(w===weeks));tabs.append(b);});c.append(tabs);const grid=frEl('div',undefined,'fp-calendar');for(const day of ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'])grid.append(frEl('small',day));x.days.forEach(day=>{const cell=frEl('div',String(Number(day.date.slice(-2))),'fp-day'+(day.count?' fp-active':'')+(day.date===x.today?' fp-today':''));cell.title=day.date+' · '+day.count+' трен.';cell.setAttribute('aria-label',cell.title);cell.onclick=()=>{detail.textContent=cell.title;};grid.append(cell);});const detail=frEl('p','Нажми на день для просмотра количества тренировок.');c.append(frEl('small',x.from+' — '+x.today),grid,detail);});
+ section('Календарь активности','activity',(card,activity)=>{
+   fpLine(card,'Всего тренировок',activity.totalWorkouts);
+   fpLine(card,'Последняя тренировка',activity.lastWorkoutDate);
+   const periods=frEl('div',undefined,'fr-actions fp-periods');
+   periods.setAttribute('role','group');
+   periods.setAttribute('aria-label','Период календаря');
+   for(const count of [4,12,26,52]){
+     const button=frButton(count+' нед.',()=>fpChange(count,offset));
+     button.setAttribute('aria-pressed',String(count===weeks));
+     periods.append(button);
+   }
+   const grid=frEl('div',undefined,'fp-calendar');
+   const detail=frEl('p',undefined,'fp-note fp-day-detail');
+   detail.setAttribute('aria-live','polite');
+   for(const day of ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'])grid.append(frEl('small',day));
+   for(const day of activity.days){
+     const label=day.date+' · '+day.count+' трен.';
+     const cell=frEl('button',String(Number(day.date.slice(-2))),'fp-day');
+     cell.type='button';
+     if(day.count)cell.classList.add('fp-active');
+     if(day.date===activity.today){
+       cell.classList.add('fp-today');
+       cell.setAttribute('aria-current','date');
+     }
+     cell.title=label;
+     cell.setAttribute('aria-label',label);
+     cell.onclick=()=>{detail.textContent=label;};
+     grid.append(cell);
+   }
+   card.append(periods,frEl('small',activity.from+' — '+activity.today,'fp-range'),grid,detail);
+ });
  section('История тренировок','history',(c,x)=>{fpLine(c,'Всего тренировок',x.total);if(!x.items.length)c.append(frEl('p','Нет тренировок на этой странице'));x.items.forEach(w=>{const item=frEl('details',undefined,'fp-workout');item.append(frEl('summary',w.date+' · '+w.exercises.length+' упр.'));w.exercises.forEach(e=>{item.append(frEl('h4',e.name));e.sets.forEach(s=>{const parts=[s.type==='working'?'Рабочий':'Разминочный'];if(s.weightKg!=null)parts.push(s.weightKg+' кг'+(e.loadBasis==='per_hand'?' / руку':''));if(s.reps!=null)parts.push(s.reps+' повт.');if(s.durationSec!=null)parts.push(s.durationSec+' сек.');if(s.distanceM!=null)parts.push(s.distanceM+' м');item.append(frEl('p',parts.join(' · ')));});});c.append(item);});const nav=frEl('div',undefined,'fr-actions');if(offset>0)nav.append(frButton('Назад',()=>fpChange(weeks,Math.max(0,offset-20))));if(x.hasMore)nav.append(frButton('Далее',()=>fpChange(weeks,x.nextOffset)));c.append(nav);});
  section('Личные рекорды','records',(c,x)=>{if(!x.length)c.append(frEl('p','Пока нет рекордов'));x.forEach(r=>{const item=frEl('div',undefined,'fp-record');item.append(frEl('strong',r.name));const unit=r.loadBasis==='per_hand'?' кг / руку':' кг';if(r.maxWeightKg!=null)fpLine(item,'Макс. вес',r.maxWeightKg+unit);fpLine(item,'Макс. повторений',r.maxReps);if(r.estimated1RM!=null)fpLine(item,'Расчётный 1ПМ',r.estimated1RM+unit);c.append(item);});});
 }
 
 async function fcLoad(root,days,id){
- const seq=FriendProfileUI.request;root.replaceChildren(frEl('h3','Сравнение'),frEl('p','Загрузка…'));
+ const seq=FriendProfileUI.request;root.replaceChildren(frEl('h2','Сравнение'),frEl('p','Загрузка…'));
  try{const d=await api('getFriendComparison',{publicId:id,days});if(seq!==FriendProfileUI.request||!root.isConnected||LifeOS.currentScreen!=='friend-profile')return;
- root.replaceChildren(frEl('h3','Ты и '+d.profile.displayName));const tabs=frEl('div',undefined,'fr-actions');[7,30,90,365].forEach(n=>{const b=frButton(n+' дн.',()=>fcLoad(root,n,id));b.setAttribute('aria-pressed',String(n===days));tabs.append(b);});root.append(tabs);if(d.from)root.append(frEl('small','Активность: '+d.from+' — '+d.to+' (твой часовой пояс)'));root.append(frEl('small','Остальные показатели — за всё время.'));
+ root.replaceChildren(frEl('h2','Ты и '+d.profile.displayName));const tabs=frEl('div',undefined,'fr-actions');[7,30,90,365].forEach(n=>{const b=frButton(n+' дн.',()=>fcLoad(root,n,id));b.setAttribute('aria-pressed',String(n===days));tabs.append(b);});root.append(tabs);if(d.from)root.append(frEl('small','Активность: '+d.from+' — '+d.to+' (твой часовой пояс)'));root.append(frEl('small','Остальные показатели — за всё время.'));
  const labels={level:'Уровень',xp:'XP',achievements:'Достижения',workouts:'Тренировки',currentStreak:'Текущая серия, нед.',bestStreak:'Лучшая серия, нед.'};
  const line=(parent,label,pair,unit='')=>{if(!pair)return;const row=frEl('div',undefined,'fc-row');row.append(frEl('small',label));const values=frEl('div',undefined,'fc-values');values.append(frEl('strong','Ты: '+pair.mine+unit,pair.leader==='mine'?'fc-lead':''),frEl('strong','Друг: '+pair.friend+unit,pair.leader==='friend'?'fc-lead':''));row.append(values);parent.append(row);};
  Object.entries(labels).forEach(([k,label])=>line(root,label,d.metrics[k]));if(!Object.values(d.metrics).some(Boolean))root.append(frEl('p','Нет доступных общих показателей'));
  root.append(frEl('h4','Общие упражнения'));if(d.records===null)root.append(frEl('p','Рекорды скрыты'));else if(!d.records.length)root.append(frEl('p','Нет общих упражнений с рекордами'));else d.records.forEach(r=>{const c=frEl('div',undefined,'fp-record');c.append(frEl('strong',r.name));const unit=r.loadBasis==='per_hand'?' кг / руку':' кг';line(c,'Макс. вес',r.weight,unit);line(c,'Макс. повторений',r.reps);line(c,'Расчётный 1ПМ',r.estimated1RM,unit);root.append(c);});
- }catch(e){if(seq!==FriendProfileUI.request||!root.isConnected)return;root.replaceChildren(frEl('h3','Сравнение'),frEl('p','Сравнение недоступно'),frButton('Повторить',()=>fcLoad(root,days,id)));}
+ }catch(e){if(seq!==FriendProfileUI.request||!root.isConnected)return;root.replaceChildren(frEl('h2','Сравнение'),frEl('p','Сравнение недоступно'),frButton('Повторить',()=>fcLoad(root,days,id)));}
 }
 
 // Social home and notification center
