@@ -3,10 +3,10 @@
 .exercise-filter {
   width: 100%;
   padding: 14px;
-  background: #1e293b;
-  border: 1px solid #334155;
+  background: var(--ui-surface, #1e293b);
+  border: 1px solid var(--ui-line, #334155);
   border-radius: 12px;
-  color: #f8fafc;
+  color: var(--ui-text, #f8fafc);
   font: inherit;
   font-size: 14px;
   outline: none;
@@ -18,7 +18,7 @@
 }
 
 .exercise-search::placeholder {
-  color: #94a3b8;
+  color: var(--ui-muted, #94a3b8);
 }
 
 .exercise-filters {
@@ -30,13 +30,13 @@
 
 .exercise-filter {
   min-width: 0;
-  color-scheme: dark;
+  color-scheme: var(--ui-scheme, dark);
 }
 
 .exercise-counter {
   margin: 22px 0 12px;
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--ui-muted, #94a3b8);
 }
 
 .exercise-list {
@@ -49,13 +49,13 @@
   width: 100%;
   padding: 16px;
   border-radius: 15px;
-  border: 1px solid #334155;
-  background: #1e293b;
+  border: 1px solid var(--ui-line, #334155);
+  background: var(--ui-surface, #1e293b);
   text-align: left;
 }
 
 .exercise-card:active {
-  background: #334155;
+  background: var(--ui-line, #334155);
 }
 
 .exercise-card-header {
@@ -71,7 +71,7 @@
   width: 44px;
   height: 44px;
   flex-shrink: 0;
-  background: #312e81;
+  background: var(--ui-accent-soft, #312e81);
   border-radius: 12px;
   font-size: 23px;
 }
@@ -89,19 +89,19 @@
 
 .exercise-description {
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--ui-muted, #94a3b8);
   margin-top: 6px;
 }
 
 .exercise-arrow {
-  color: #94a3b8;
+  color: var(--ui-muted, #94a3b8);
   font-size: 23px;
 }
 
 .exercise-details {
   padding: 18px;
-  background: #1e293b;
-  border: 1px solid #334155;
+  background: var(--ui-surface, #1e293b);
+  border: 1px solid var(--ui-line, #334155);
   border-radius: 16px;
 }
 
@@ -111,7 +111,7 @@
   align-items: center;
   gap: 15px;
   padding: 16px 0;
-  border-bottom: 1px solid #334155;
+  border-bottom: 1px solid var(--ui-line, #334155);
   font-size: 14px;
 }
 
@@ -120,7 +120,7 @@
 }
 
 .exercise-detail-label {
-  color: #94a3b8;
+  color: var(--ui-muted, #94a3b8);
 }
 
 .exercise-detail-value {
@@ -131,7 +131,7 @@
 .exercise-empty {
   padding: 30px 15px;
   text-align: center;
-  color: #94a3b8;
+  color: var(--ui-muted, #94a3b8);
   line-height: 1.6;
 }
 
@@ -140,8 +140,8 @@
   padding: 12px;
   margin-top: 12px;
   background: transparent;
-  border: 1px solid #334155;
+  border: 1px solid var(--ui-line, #334155);
   border-radius: 12px;
-  color: #94a3b8;
+  color: var(--ui-muted, #94a3b8);
   font-size: 12px;
 }

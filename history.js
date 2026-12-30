@@ -704,7 +704,7 @@ function renderHistoryExercise(exercise) {
   else if (typeof createExerciseIcon === "function") visual = createExerciseIcon(item, 72);
   else {
     visual = historyElement("div", "exercise-icon", "🏋️");
-    Object.assign(visual.style, {width:"72px",height:"72px",flexShrink:"0",display:"grid",placeItems:"center",background:"#202020",borderRadius:"12px",fontSize:"28px"});
+    Object.assign(visual.style, {width:"72px",height:"72px",flexShrink:"0",display:"grid",placeItems:"center",background:"var(--ui-soft, #202020)",borderRadius:"12px",fontSize:"28px"});
   }
   const info = historyElement("div", "history-exercise-info");
   info.style.minWidth = "0";

@@ -8,14 +8,16 @@
 
   <title>LifeOS Engine</title>
 
+  <script src="theme.js?v=1.0.0"></script>
+
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
-  <link rel="stylesheet" href="programs.css?v=1.0.0">
-  <link rel="stylesheet" href="rpg.css?v=1.0.0">
-  <link rel="stylesheet" href="quests.css?v=1.0.0">
-  <link rel="stylesheet" href="history.css?v=1.0.0">
-  <link rel="stylesheet" href="analytics.css?v=1.0.0">
-  <link rel="stylesheet" href="rest-timer.css?v=2.0.0">
+  <link rel="stylesheet" href="programs.css?v=1.0.1">
+  <link rel="stylesheet" href="rpg.css?v=1.0.1">
+  <link rel="stylesheet" href="quests.css?v=1.0.1">
+  <link rel="stylesheet" href="history.css?v=1.0.1">
+  <link rel="stylesheet" href="analytics.css?v=1.0.1">
+  <link rel="stylesheet" href="rest-timer.css?v=2.0.1">
 
   <style>
 
@@ -132,7 +134,7 @@
     .character-link {
       width: 100%;
       background: transparent;
-      color: #a5b4fc;
+      color: var(--ui-secondary-text, #a5b4fc);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
@@ -150,7 +152,7 @@
       border: 1px solid #6366f1;
       border-radius: 18px;
       background: linear-gradient(
-        135deg, #312e81, #1e293b
+        135deg, var(--ui-accent-soft, #312e81), var(--ui-surface, #1e293b)
       );
       color: white;
       text-align: left;
@@ -174,12 +176,12 @@
 
     .quest-home-description {
       font-size: 11px;
-      color: #c7d2fe;
+      color: var(--ui-secondary-text, #c7d2fe);
       margin-top: 5px;
     }
 
     .quest-home-reward {
-      color: #fbbf24;
+      color: var(--ui-gold-text, #fbbf24);
       font-size: 13px;
       font-weight: 700;
       white-space: nowrap;
@@ -358,10 +360,10 @@
     .analytics-exercise-info { flex:1; min-width:0; overflow-wrap:anywhere; }
     .analytics-exercise-name { font-size:16px; font-weight:700; }
     .analytics-exercise-header .analytics-meta { margin-top:4px; }
-    .analytics-icon-fallback { width:72px; height:72px; flex-shrink:0; display:grid; place-items:center; background:#202020; border-radius:12px; font-size:28px; }
+    .analytics-icon-fallback { width:72px; height:72px; flex-shrink:0; display:grid; place-items:center; background:var(--ui-soft, #202020); border-radius:12px; font-size:28px; }
     .analytics-record-card .analytics-record { margin-top:4px; }
     .analytics-record-card .analytics-record-row { margin-top:10px; }
-    .analytics-record-card .analytics-record-row strong { color:#fbbf24; text-align:right; }
+    .analytics-record-card .analytics-record-row strong { color:var(--ui-gold-text, #fbbf24); text-align:right; }
 
     #screen-training .training-week-card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; }
     .training-week-heading { font-weight:700; font-size:17px; margin-bottom:6px; }
@@ -375,18 +377,19 @@
     /* Home discipline fallback */
 .streak-home{appearance:none;-webkit-appearance:none;box-sizing:border-box;font:inherit;cursor:pointer;min-height:100px;display:flex;align-items:center;gap:14px;width:100%;padding:16px;margin:0 0 12px;border:1px solid #9a3412;border-radius:18px;background:var(--card);color:var(--text);text-align:left;}
 .sh-flame{font-size:32px;flex-shrink:0}.sh-flame.inactive{filter:grayscale(1)}
-.sh-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px;overflow-wrap:anywhere}.sh-info strong{font-size:17px}.sh-info #sh-series{font-weight:700;color:#fb923c}.sh-info #sh-caption{font-size:12px;color:var(--muted)}
+.sh-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px;overflow-wrap:anywhere}.sh-info strong{font-size:17px}.sh-info #sh-series{font-weight:700;color:var(--ui-warning-text, #fb923c)}.sh-info #sh-caption{font-size:12px;color:var(--muted)}
 .sh-track{display:block;height:6px;border-radius:8px;background:var(--border);overflow:hidden}.sh-track #sh-fill{display:block;height:100%;width:0;background:#f97316;border-radius:8px}.sh-track #sh-fill.met{background:#22c55e}
 
   </style>
 
-  <link rel="stylesheet" href="workout.css?v=1.0.0">
-  <link rel="stylesheet" href="settings.css?v=1.1.0">
-  <link rel="stylesheet" href="streak.css?v=1.3.1">
-<link rel="stylesheet" href="friends.css?v=1.3.0">
-<link rel="stylesheet" href="skills.css?v=1.0.0">
-<link rel="stylesheet" href="character.css?v=2.0.0">
-<link rel="stylesheet" href="design-system.css?v=2.1.0">
+  <link rel="stylesheet" href="workout.css?v=1.0.1">
+  <link rel="stylesheet" href="settings.css?v=1.1.1">
+  <link rel="stylesheet" href="streak.css?v=1.3.2">
+<link rel="stylesheet" href="friends.css?v=1.3.1">
+<link rel="stylesheet" href="skills.css?v=1.0.1">
+<link rel="stylesheet" href="character.css?v=2.0.1">
+<link rel="stylesheet" href="design-system.css?v=2.2.0">
+<link rel="stylesheet" href="theme.css?v=1.0.0">
 </head>
 
 <body>
@@ -398,7 +401,7 @@
   <section id="screen-home" class="screen active">
 <header class="home-header"><div><div class="logo">LifeOS</div><div class="subtitle">YOUR LIFE. YOUR SYSTEM.</div></div><div class="home-tools"><button type="button" aria-label="Уведомления" onclick="openNotifications()"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="home-unread-badge" hidden></span><span id="social-home-unread" class="home-sr" aria-live="polite"></span></button><button type="button" aria-label="Настройки" onclick="openAccountSettings()"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m9 3 6 0 1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z"/></svg></button></div></header>
 <button type="button" class="profile home-profile" onclick="openModule('Character')"><span class="home-profile-top"><svg class="home-shield" viewBox="0 0 70 80" aria-hidden="true"><path d="M35 3 L65 16 V40 Q65 62 35 77 Q5 62 5 40 V16 Z" fill="currentColor" fill-opacity=".08" stroke="currentColor"/><path d="M35 11 L57 21 V40 Q57 57 35 68 Q13 57 13 40 V21 Z" fill="none" stroke="currentColor" opacity=".5"/><text id="home-rank-letter" x="35" y="49" font-size="29" font-weight="600" fill="currentColor" text-anchor="middle">—</text></svg><span class="home-person"><span id="username">Загрузка профиля…</span><span id="development-home-rank">Ранг —</span><span class="level-row"><strong>Уровень —</strong><span class="muted">Загрузка XP…</span></span></span><span class="home-chevron">›</span></span><span class="home-xp-label">Опыт персонажа</span><span class="progress"><span class="progress-fill" style="width:0%"></span></span></button><div id="app-status" role="status">Подключение…</div>
-<button type="button" class="streak-home" onclick="openDiscipline()"><span id="sh-flame" class="sh-flame inactive"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c2 6 7 8 7 13a7 7 0 0 1-14 0c0-3 2-5 4-7 0 4 2 5 3 5 2-4 1-7 0-11Z"/></svg></span><span class="sh-info"><strong>Дисциплина</strong><span id="sh-series">Загрузка…</span><span id="sh-caption" aria-live="polite"></span><span class="sh-track"><span id="sh-fill"></span></span></span><span class="home-chevron">›</span></button><div class="section-title">МОДУЛИ LIFEOS</div><div class="modules"><button type="button" class="module" onclick="openModule('Training')"><span class="module-icon" style="color:#818cf8"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16M18 4v16M2 8v8M22 8v8M6 12h12M2 12h4M18 12h4"/></svg></span><span class="module-name">Training</span><span class="module-description">Тренировки</span></button><button type="button" class="module" onclick="openModule('Goals')"><span class="module-icon" style="color:#f87171"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span class="module-name">Goals</span><span class="module-description">Цели и планы</span></button><button type="button" class="module" onclick="openModule('Habits')"><span class="module-icon" style="color:#fb923c"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg></span><span class="module-name">Habits</span><span class="module-description">Привычки</span></button><button type="button" class="module" onclick="openModule('Health')"><span class="module-icon" style="color:#4ade80"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5c-3-3-6-1-8 1-2-2-5-4-8-1-5 5 1 11 8 16 7-5 13-11 8-16Z M3 12h5l2-4 3 8 2-4h6"/></svg></span><span class="module-name">Health</span><span class="module-description">Здоровье</span></button><button type="button" class="module" onclick="openFriends()"><span class="module-icon" style="color:#38bdf8"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M17 4a3 3 0 0 1 0 6M22 21v-3a6 6 0 0 0-4-5"/></svg></span><span class="module-name">Social</span><span class="module-description" id="social-home-count">Друзья</span></button></div><div class="footer">LifeOS v1.10.0</div></section>
+<button type="button" class="streak-home" onclick="openDiscipline()"><span id="sh-flame" class="sh-flame inactive"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c2 6 7 8 7 13a7 7 0 0 1-14 0c0-3 2-5 4-7 0 4 2 5 3 5 2-4 1-7 0-11Z"/></svg></span><span class="sh-info"><strong>Дисциплина</strong><span id="sh-series">Загрузка…</span><span id="sh-caption" aria-live="polite"></span><span class="sh-track"><span id="sh-fill"></span></span></span><span class="home-chevron">›</span></button><div class="section-title">МОДУЛИ LIFEOS</div><div class="modules"><button type="button" class="module" onclick="openModule('Training')"><span class="module-icon" style="color:var(--ui-accent, #818cf8)"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16M18 4v16M2 8v8M22 8v8M6 12h12M2 12h4M18 12h4"/></svg></span><span class="module-name">Training</span><span class="module-description">Тренировки</span></button><button type="button" class="module" onclick="openModule('Goals')"><span class="module-icon" style="color:var(--ui-danger-text, #f87171)"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span class="module-name">Goals</span><span class="module-description">Цели и планы</span></button><button type="button" class="module" onclick="openModule('Habits')"><span class="module-icon" style="color:var(--ui-warning-text, #fb923c)"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg></span><span class="module-name">Habits</span><span class="module-description">Привычки</span></button><button type="button" class="module" onclick="openModule('Health')"><span class="module-icon" style="color:var(--ui-success-text, #4ade80)"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5c-3-3-6-1-8 1-2-2-5-4-8-1-5 5 1 11 8 16 7-5 13-11 8-16Z M3 12h5l2-4 3 8 2-4h6"/></svg></span><span class="module-name">Health</span><span class="module-description">Здоровье</span></button><button type="button" class="module" onclick="openFriends()"><span class="module-icon" style="color:var(--ui-info-text, #38bdf8)"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M17 4a3 3 0 0 1 0 6M22 21v-3a6 6 0 0 0-4-5"/></svg></span><span class="module-name">Social</span><span class="module-description" id="social-home-count">Друзья</span></button></div><div class="footer">LifeOS v1.10.0</div></section>
 
 <!-- TRAINING -->
 
@@ -594,7 +597,12 @@
 
 <section id="screen-account-settings" class="screen">
 <header class="page-header"><button class="back-button" onclick="goBack()">‹</button><div class="page-title">Настройки</div></header>
-<div class="section-title">АККАУНТ</div><button class="account-action" onclick="openPrivacySettings()">Приватность<small>Видимость профиля и показателей</small></button><button class="account-action" onclick="openBlockedSettings()">Заблокированные пользователи<small>Управление блокировками</small></button><div class="section-title">СИСТЕМА</div><button class="account-action" id="account-export-action" onclick="openAccountExport()">Данные и экспорт<small>История и статистика в Excel</small></button>
+<div class="section-title">АККАУНТ</div><button class="account-action" onclick="openPrivacySettings()">Приватность<small>Видимость профиля и показателей</small></button><button class="account-action" onclick="openBlockedSettings()">Заблокированные пользователи<small>Управление блокировками</small></button><div class="section-title">СИСТЕМА</div>
+<label class="theme-setting" for="light-theme">
+  <span>Светлая тема</span>
+  <input id="light-theme" class="theme-switch" type="checkbox" role="switch">
+</label>
+<button class="account-action" id="account-export-action" onclick="openAccountExport()">Данные и экспорт<small>История и статистика в Excel</small></button>
 <form class="account-panel" id="rest-settings-form" hidden>
   <h3>Отдых между подходами</h3>
   <label class="account-check"><input name="enabled" type="checkbox">Показывать таймер отдыха</label>
@@ -660,8 +668,8 @@
 <script src="exercises.js?v=2.0.0"></script>
 <script src="programs.js?v=2.3.0"></script>
 <script src="workout.js?v=2.6.0"></script>
-<script src="history.js?v=2.0.0"></script>
-<script src="analytics.js?v=2.0.0"></script>
+<script src="history.js?v=2.0.1"></script>
+<script src="analytics.js?v=2.0.1"></script>
 <script src="rest-timer.js?v=2.2.0"></script>
 <script src="rpg.js?v=1.1.0"></script>
 <script src="quests.js?v=1.1.0"></script>

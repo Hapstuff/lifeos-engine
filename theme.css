@@ -1,0 +1,81 @@
+:root {
+  color-scheme: dark;
+  --switch-track: #475569;
+  --switch-thumb: #fff;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ui-scheme: light;
+  --ui-surface: #fff;
+  --ui-inset: #f1f5f9;
+  --ui-soft: #edf0f7;
+  --ui-line: #d5dce7;
+  --ui-line-strong: #94a3b8;
+  --ui-text: #111827;
+  --ui-muted: #475569;
+  --ui-accent: #4f46e5;
+  --ui-secondary-text: #4338ca;
+  --ui-accent-soft: #e0e7ff;
+  --ui-success-text: #166534;
+  --ui-danger-text: #b91c1c;
+  --ui-warning-text: #9a3412;
+  --ui-gold-text: #854d0e;
+  --ui-info-text: #0369a1;
+  --bg: #f4f6fb;
+  --card: var(--ui-surface);
+  --text: var(--ui-text);
+  --muted: var(--ui-muted);
+  --border: var(--ui-line);
+  --accent: var(--ui-accent);
+  --ds-status: var(--ui-secondary-text);
+  --switch-track: #64748b;
+}
+
+.theme-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  border-radius: var(--ds-radius);
+  background: var(--card);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.theme-switch {
+  appearance: none;
+  display: grid;
+  align-items: center;
+  flex: 0 0 40px;
+  box-sizing: border-box;
+  width: 40px;
+  height: 24px;
+  margin: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--switch-track);
+  cursor: pointer;
+}
+
+.theme-switch::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--switch-thumb);
+}
+
+.theme-switch:checked { background: var(--primary); }
+.theme-switch:checked::before { justify-self: end; }
+
+@media (forced-colors: active) {
+  .theme-switch { border: 1px solid ButtonText; }
+  .theme-switch::before { background: ButtonText; }
+}

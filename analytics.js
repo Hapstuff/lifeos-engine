@@ -511,7 +511,7 @@ function analyticsSvgText(
   const label = analyticsSvg("text", {
     x,
     y,
-    fill: "#94a3b8",
+    fill: "var(--ui-muted, #94a3b8)",
     "font-size": 10,
     "text-anchor": anchor
   });
@@ -565,7 +565,7 @@ function createAnalyticsChart(
         x2: right,
         y1: y,
         y2: y,
-        stroke: "#334155",
+        stroke: "var(--ui-line, #334155)",
         "stroke-dasharray": "4 4"
       })
     );

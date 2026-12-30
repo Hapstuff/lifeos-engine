@@ -7,8 +7,8 @@
 
 .program-card {
   padding: 18px;
-  background: #1e293b;
-  border: 1px solid #334155;
+  background: var(--ui-surface, #1e293b);
+  border: 1px solid var(--ui-line, #334155);
   border-radius: 16px;
   overflow-wrap: anywhere;
 }
@@ -19,7 +19,7 @@
 }
 
 .program-meta {
-  color: #94a3b8;
+  color: var(--ui-muted, #94a3b8);
   font-size: 12px;
   margin-top: 8px;
   line-height: 1.6;
@@ -42,9 +42,9 @@
 }
 
 .program-secondary {
-  background: #1e293b;
-  border: 1px solid #475569;
-  color: #c7d2fe;
+  background: var(--ui-surface, #1e293b);
+  border: 1px solid var(--ui-line-strong, #475569);
+  color: var(--ui-secondary-text, #c7d2fe);
 }
 
 .program-primary:disabled,
@@ -54,8 +54,8 @@
 
 .program-form {
   padding: 18px;
-  background: #1e293b;
-  border: 1px solid #334155;
+  background: var(--ui-surface, #1e293b);
+  border: 1px solid var(--ui-line, #334155);
   border-radius: 16px;
 }
 
@@ -68,7 +68,7 @@
 }
 
 .program-field label {
-  color: #94a3b8;
+  color: var(--ui-muted, #94a3b8);
   font-size: 12px;
 }
 
@@ -76,12 +76,12 @@
   width: 100%;
   min-width: 0;
   padding: 13px;
-  background: #0f172a;
-  border: 1px solid #475569;
+  background: var(--ui-inset, #0f172a);
+  border: 1px solid var(--ui-line-strong, #475569);
   border-radius: 10px;
-  color: #f8fafc;
+  color: var(--ui-text, #f8fafc);
   font: inherit;
-  color-scheme: dark;
+  color-scheme: var(--ui-scheme, dark);
 }
 
 .program-input:focus {
@@ -96,7 +96,7 @@
 
 .program-exercise {
   padding: 14px 0;
-  border-bottom: 1px solid #334155;
+  border-bottom: 1px solid var(--ui-line, #334155);
 }
 
 .program-exercise:last-child {
@@ -117,29 +117,29 @@
 
 .program-tag {
   padding: 6px 9px;
-  background: #312e81;
-  color: #c7d2fe;
+  background: var(--ui-accent-soft, #312e81);
+  color: var(--ui-secondary-text, #c7d2fe);
   border-radius: 8px;
   font-size: 11px;
 }
 
 .program-empty {
   padding: 25px 10px;
-  color: #94a3b8;
+  color: var(--ui-muted, #94a3b8);
   text-align: center;
   font-size: 13px;
   line-height: 1.6;
 }
 
 .program-error {
-  color: #f87171;
+  color: var(--ui-danger-text, #f87171);
   font-size: 13px;
   margin-top: 12px;
   line-height: 1.5;
 }
 
 .program-status {
-  color: #94a3b8;
+  color: var(--ui-muted, #94a3b8);
   font-size: 12px;
   margin: 12px 0;
 }
@@ -155,15 +155,15 @@
 
 .program-choice {
   padding: 12px;
-  border: 1px solid #334155;
+  border: 1px solid var(--ui-line, #334155);
   border-radius: 10px;
-  background: #0f172a;
+  background: var(--ui-inset, #0f172a);
   text-align: left;
 }
 
 .program-choice.selected {
   border-color: #818cf8;
-  background: #312e81;
+  background: var(--ui-accent-soft, #312e81);
 }
 
 .program-card button {

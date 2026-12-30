@@ -17,7 +17,7 @@
 #screen-streak-calendar .sc-week{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;margin:12px 0}
 .sc-heading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
 .sc-status,.sc-note{font-size:12px;color:var(--muted)}
-.sc-status.success{color:#4ade80}.sc-status.missed{color:#fca5a5}.sc-status.current{color:#fdba74}
+.sc-status.success{color:var(--ui-success-text, #4ade80)}.sc-status.missed{color:var(--ui-danger-text, #fca5a5)}.sc-status.current{color:var(--ui-warning-text, #fdba74)}
 .sc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
 .sc-cell{font-size:11px;color:var(--muted);min-width:0}
 .sc-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:42px;border:1px solid transparent;border-radius:8px;background:var(--bg);margin-top:5px;color:var(--text);font-size:13px}
@@ -35,5 +35,5 @@
 
 .streak-home{appearance:none;-webkit-appearance:none;box-sizing:border-box;font:inherit;cursor:pointer;min-height:100px;display:flex;align-items:center;gap:14px;width:100%;padding:16px;margin:0 0 12px;border:1px solid #9a3412;border-radius:18px;background:var(--card);color:var(--text);text-align:left;}
 .sh-flame{font-size:32px;flex-shrink:0}.sh-flame.inactive{filter:grayscale(1)}
-.sh-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px;overflow-wrap:anywhere}.sh-info strong{font-size:17px}.sh-info #sh-series{font-weight:700;color:#fb923c}.sh-info #sh-caption{font-size:12px;color:var(--muted)}
+.sh-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px;overflow-wrap:anywhere}.sh-info strong{font-size:17px}.sh-info #sh-series{font-weight:700;color:var(--ui-warning-text, #fb923c)}.sh-info #sh-caption{font-size:12px;color:var(--muted)}
 .sh-track{display:block;height:6px;border-radius:8px;background:var(--border);overflow:hidden}.sh-track #sh-fill{display:block;height:100%;width:0;background:#f97316;border-radius:8px}.sh-track #sh-fill.met{background:#22c55e}

@@ -2,12 +2,12 @@
 /* LifeOS RPG v1.0 */
 
 .rpg-card {
-  background: #1e293b;
-  border: 1px solid #334155;
+  background: var(--ui-surface, #1e293b);
+  border: 1px solid var(--ui-line, #334155);
   border-radius: 18px;
   padding: 18px;
   margin-bottom: 14px;
-  color: #f8fafc;
+  color: var(--ui-text, #f8fafc);
 }
 
 .rpg-avatar {
@@ -15,7 +15,7 @@
   height: 76px;
   margin: 0 auto 14px;
   border-radius: 24px;
-  background: #312e81;
+  background: var(--ui-accent-soft, #312e81);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -29,7 +29,7 @@
 }
 
 .rpg-meta {
-  color: #94a3b8;
+  color: var(--ui-muted, #94a3b8);
   font-size: 12px;
   line-height: 1.6;
   margin-top: 5px;
@@ -37,7 +37,7 @@
 
 .rpg-level {
   font-size: 30px;
-  color: #a5b4fc;
+  color: var(--ui-secondary-text, #a5b4fc);
   font-weight: 800;
   margin-top: 20px;
 }
@@ -50,7 +50,7 @@
 
 .rpg-progress {
   height: 10px;
-  background: #334155;
+  background: var(--ui-line, #334155);
   border-radius: 10px;
   overflow: hidden;
   margin-top: 14px;
@@ -68,7 +68,7 @@
   align-items: center;
   gap: 12px;
   padding: 14px 0;
-  border-bottom: 1px solid #334155;
+  border-bottom: 1px solid var(--ui-line, #334155);
   font-size: 14px;
 }
 
@@ -78,7 +78,7 @@
 
 .rpg-attribute strong {
   margin-left: auto;
-  color: #a5b4fc;
+  color: var(--ui-secondary-text, #a5b4fc);
   white-space: nowrap;
 }
 
@@ -87,7 +87,7 @@
   align-items: center;
   gap: 12px;
   padding: 14px 0;
-  border-bottom: 1px solid #334155;
+  border-bottom: 1px solid var(--ui-line, #334155);
 }
 
 .rpg-achievement:last-child {
@@ -105,7 +105,7 @@
 
 .rpg-reward {
   margin-left: auto;
-  color: #fbbf24;
+  color: var(--ui-gold-text, #fbbf24);
   font-size: 12px;
   white-space: nowrap;
 }
@@ -114,9 +114,9 @@
   width: 100%;
   padding: 14px;
   border-radius: 12px;
-  border: 1px solid #475569;
-  background: #1e293b;
-  color: #c7d2fe;
+  border: 1px solid var(--ui-line-strong, #475569);
+  background: var(--ui-surface, #1e293b);
+  color: var(--ui-secondary-text, #c7d2fe);
   margin-bottom: 16px;
   font-weight: 600;
 }
