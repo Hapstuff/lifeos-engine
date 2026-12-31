@@ -602,6 +602,12 @@ function renderQuests() {
 
   content.replaceChildren();
 
+  if (backend) {
+    const weeklyPath = questElement('section', 'quest-card');
+    content.append(weeklyPath);
+    loadJourneyCard(weeklyPath, renderWeeklyPath);
+  }
+
   const stats = questElement(
     "div",
     "quest-stats"

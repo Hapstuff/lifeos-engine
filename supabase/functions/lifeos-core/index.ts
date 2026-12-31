@@ -46,6 +46,18 @@ function parseSleep(payload: Record<string, unknown> | null) {
   return { p_day: date, p_timezone: timezone, p_entry: times };
 }
 
+function parseJourney(payload: Record<string, unknown> | null) {
+  if (!payload || Object.keys(payload).length > 1) return null;
+  const { workoutId, path, equip } = payload;
+  if (Object.hasOwn(payload, 'workoutId') && typeof workoutId === 'string' && uuid.test(workoutId)) {
+    return { p_workout_id: workoutId, p_path: null, p_equip: null };
+  }
+  if (path === 'strength' || path === 'recovery') return { p_workout_id: null, p_path: path, p_equip: null };
+  if (typeof equip === 'boolean') return { p_workout_id: null, p_path: null, p_equip: equip };
+  if (!Object.keys(payload).length) return { p_workout_id: null, p_path: null, p_equip: null };
+  return null;
+}
+
 function profileResponse(value: unknown) {
   const row = value as { user_id?: unknown; display_name?: unknown; timezone?: unknown } | null;
   if (!row || typeof row.user_id !== 'string' || !uuid.test(row.user_id) ||
@@ -73,10 +85,10 @@ export function createCoreHandler({ rpc, allowedOrigin, exportTicketKey }: Optio
     );
     if (!originAllowed) return respond(403, { error: 'origin_not_allowed' });
     const route = ticket ? 'export/file' :
-      /^\/(?:functions\/v1\/)?lifeos-core\/(profile|settings|sleep|export\/preview|export\/xlsx|export\/ticket)\/?$/.exec(url.pathname)?.[1];
+      /^\/(?:functions\/v1\/)?lifeos-core\/(profile|settings|sleep|journey|export\/preview|export\/xlsx|export\/ticket)\/?$/.exec(url.pathname)?.[1];
     if (!route) return respond(404, { error: 'not_found' });
     const exporting = route.startsWith('export/');
-    const methodResponse = checkMethod(ticket ? ['GET', 'HEAD'] : exporting || route === 'sleep' ? ['POST'] :
+    const methodResponse = checkMethod(ticket ? ['GET', 'HEAD'] : exporting || route === 'sleep' || route === 'journey' ? ['POST'] :
       route === 'profile' ? ['GET'] : ['GET', 'PATCH']);
     if (methodResponse) return methodResponse;
     if (url.search) return respond(400, { error: 'invalid_request' });
@@ -84,10 +96,12 @@ export function createCoreHandler({ rpc, allowedOrigin, exportTicketKey }: Optio
     const token = readSessionToken(request);
     if (!ticket && !token) return respond(401, { error: 'invalid_session' });
     try {
-      if (route === 'sleep') {
-        const input = parseSleep(await readJsonObject(request, 1024));
-        if (!input) return respond(400, { error: 'invalid_sleep' });
-        const row = firstRpcRow(await rpc('lifeos_sleep', { p_token_hash: await hashSessionToken(token!), ...input })) as
+      if (route === 'sleep' || route === 'journey') {
+        const parse = route === 'sleep' ? parseSleep : parseJourney;
+        const input = parse(await readJsonObject(request, 1024));
+        if (!input) return respond(400, { error: route === 'sleep' ? 'invalid_sleep' : 'invalid_request' });
+        const row = firstRpcRow(await rpc(route === 'sleep' ? 'lifeos_sleep' : 'lifeos_journey',
+          { p_token_hash: await hashSessionToken(token!), ...input })) as
           { payload: { invalid?: boolean } } | undefined;
         if (!row) return respond(401, { error: 'invalid_session' });
         return row.payload.invalid ? respond(400, { error: 'invalid_sleep' }) : respond(200, row.payload);

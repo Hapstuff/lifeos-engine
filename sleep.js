@@ -96,6 +96,7 @@ const SleepLog = (() => {
     try {
       render(await api('sleepLog', { date: date.value, timezone, entry }));
       status.textContent = 'Запись сохранена.';
+      refreshSleepAwards();
     } catch (error) {
       status.textContent = error.status === 400
         ? 'Проверь время и дату. Пробуждение должно быть в прошлом, а время в кровати — не больше суток.'
@@ -111,6 +112,10 @@ const SleepLog = (() => {
 
 function openHealth() {
   showScreen('health');
-  if (backend) SleepLog.load();
-  else document.getElementById('sleep-status').textContent = 'Журнал сна доступен в новом серверном режиме LifeOS.';
+  if (backend) {
+    SleepLog.load();
+    refreshSleepAwards();
+  } else {
+    document.getElementById('sleep-status').textContent = 'Журнал сна доступен в новом серверном режиме LifeOS.';
+  }
 }

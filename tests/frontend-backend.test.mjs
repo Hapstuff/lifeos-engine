@@ -89,6 +89,7 @@ test('existing frontend connects to all five handlers through local HTTP and a c
     lifeos_core_patch_settings: 'select * from public.lifeos_core_patch_settings($1,$2,$3)',
     lifeos_account_export: 'select * from public.lifeos_account_export($1,$2,$3,$4,$5)',
     lifeos_sleep: 'select * from public.lifeos_sleep($1,$2,$3,$4)',
+    lifeos_journey: 'select * from public.lifeos_journey($1,$2,$3,$4)',
     lifeos_training: 'select public.lifeos_training($1,$2,$3,$4) as result',
     lifeos_rpg: 'select public.lifeos_rpg($1,$2,$3) as result',
     lifeos_social: 'select public.lifeos_social($1,$2,$3,$4) as result'
@@ -120,7 +121,7 @@ test('existing frontend connects to all five handlers through local HTTP and a c
   const html = await page.text();
   const config = html.match(/<script>(window\.LIFEOS_LOCAL_BACKEND = .*?;)<\/script>/)?.[1];
   assert.ok(config);
-  const scripts = await Promise.all(['backend-client.js', 'app.js', 'workout.js', 'analytics.js'].map(async file => {
+  const scripts = await Promise.all(['backend-client.js', 'app.js', 'journey.js', 'workout.js', 'analytics.js'].map(async file => {
     const response = await fetch(frontendOrigin + '/' + file);
     assert.ok(response.ok);
     return response.text();
@@ -158,7 +159,11 @@ test('existing frontend connects to all five handlers through local HTTP and a c
   assert.equal(user.displayName, 'Athlete A');
   assert.equal(initial.stats.workouts, 0);
   assert.equal(events.filter(event => event.path === '/functions/v1/telegram-auth').length, 1);
-  assert.equal((await b.api('auth')).displayName, 'Athlete B');
+  const secondUser = await b.api('auth');
+  assert.equal(secondUser.displayName, 'Athlete B');
+  assert.equal((await a.api('getJourney', { path: 'strength' })).week.path, 'strength');
+  assert.equal((await a.api('getJourney', { path: 'recovery' })).week.path, 'strength');
+  assert.equal((await b.api('getJourney', { equip: true })).title, null);
 
   const sleep = { timezone: 'UTC' };
   const { rows: sleepGrants } = await db.query(`select
@@ -228,6 +233,17 @@ test('existing frontend connects to all five handlers through local HTTP and a c
   assert.equal(analytics.details[0].exercises[0].sets[0].reps, 12);
   assert.equal((await a.api('getCharacterProfile')).totalXP, 102);
   assert.equal((await a.api('getXPHistory')).items.length, 4);
+  const { receipt } = await a.api('getJourney', { workoutId });
+  assert.equal(receipt.xp, 102);
+  assert.deepEqual(receipt.skills.map(skill => skill.xp), [5, 20]);
+  assert.equal(receipt.levelAfter, 2);
+  const receiptCard = runInContext('document.getElementById("test-receipt")', a.context);
+  runInContext('renderWorkoutReceipt', a.context)(receiptCard, { receipt });
+  assert.match(receiptCard.text, /Новый уровень: 2/);
+  assert.match(receiptCard.text, /\+5 Skill XP/);
+  assert.match(receiptCard.text, /До уровня 3/);
+  assert.equal((await b.api('getJourney', { workoutId })).receipt, null);
+  assert.equal((await a.api('getJourney')).week.progress, 1);
   assert.equal((await a.api('getStreakCalendar', { weeks: 1 })).weeks[0].days.length, 7);
   assert.equal((await b.api('getCharacterProfile')).totalXP, 0);
   await assert.rejects(b.api('getTrainingHistoryDetails', { workoutId }), /Запись недоступна/);
@@ -289,6 +305,44 @@ test('existing frontend connects to all five handlers through local HTTP and a c
   const dated = { period: 'custom', sheets: ['workouts'], from: previewA.period.to, to: previewA.period.to };
   assert.equal((await a.api('getExportPreview', dated)).sheets[0].rows, 1);
   assert.equal((await a.api('getExportPreview', { ...dated, from: '2000-01-01', to: '2000-01-01' })).sheets[0].rows, 0);
+
+  // Insert completed training fixtures through the same status transition as the API.
+  await db.query(`insert into public.workouts (user_id, day_id, started_at, status)
+    values ($1,$2,now()-interval '25 minutes','active')`, [user.userId, day.day_id]);
+  await db.query(`update public.workouts set status='completed', finished_at=clock_timestamp()
+    where user_id=$1 and status='active'`, [user.userId]);
+  await a.api('getJourney', { path: 'strength' });
+  const strength = (await a.api('getJourney')).week;
+  assert.equal(strength.completed, true);
+  assert.equal(strength.progress, 2);
+  const questCard = runInContext('document.getElementById("test-weekly-quest")', a.context);
+  runInContext('renderWeeklyPath', a.context)(questCard, { week: strength });
+  assert.match(questCard.text, /Выполнено · \+30 XP/);
+  const questAwards = async id => (await db.query(`select xp_amount from public.xp_ledger
+    where user_id=$1 and source_module='weekly_quest'`, [id])).rows;
+  assert.deepEqual(await questAwards(user.userId), [{ xp_amount: 30 }]);
+
+  const recoveryWeek = (await b.api('getJourney')).week.start;
+  await db.query(`insert into lifeos_private.weekly_quests(user_id,week_start,path)
+    values ($1,$2::date - 7,'recovery')`, [secondUser.userId, recoveryWeek]);
+  await db.query(`insert into lifeos_private.sleep_log
+    (user_id,wake_day,bed,asleep,wake,timezone,minutes,latency_minutes)
+    select $1, $2::date - n, '22:30', '23:00', '07:00', 'UTC', 480, 30
+    from generate_series(1,30) n`, [secondUser.userId, recoveryWeek]);
+  assert.deepEqual(await questAwards(secondUser.userId), []);
+  await db.query(`select lifeos_private.award_weekly_quest($1,($2::date - 1)::timestamp at time zone 'UTC','recovery')`,
+    [secondUser.userId, recoveryWeek]);
+  assert.deepEqual(await questAwards(secondUser.userId), [{ xp_amount: 30 }]);
+  const wellness = await b.api('getJourney', { equip: true });
+  assert.deepEqual(wellness.sleepAwards, [7, 14, 30]);
+  assert.equal(wellness.sleepDays, 30);
+  assert.equal(wellness.title, 'Хранитель снов');
+  const sleepAwardsCard = runInContext('document.getElementById("test-sleep-awards")', b.context);
+  runInContext('renderSleepAwards', b.context)(sleepAwardsCard, wellness);
+  assert.match(sleepAwardsCard.text, /Хранитель снов · Получено.*Снять звание/);
+  assert.equal((await b.api('getCharacterProfile')).totalXP, 30);
+  assert.deepEqual((await a.api('getJourney')).sleepAwards, []);
+  assert.equal((await b.api('getJourney', { equip: false })).title, null);
 
   await db.query("update lifeos_private.telegram_sessions set expires_at=now()-interval '1 second', created_at=now()-interval '2 hours' where user_id=$1", [user.userId]);
   assert.equal((await fetch(ticketUrl)).status, 404);

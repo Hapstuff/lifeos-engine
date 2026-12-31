@@ -116,6 +116,8 @@ function createLifeOSBackend({ origin, getInitData, fetchRequest = fetch, newReq
         return protectedRequest("lifeos-core/settings", "GET");
       case "sleepLog":
         return protectedRequest("lifeos-core/sleep", "POST", data);
+      case "getJourney":
+        return protectedRequest("lifeos-core/journey", "POST", data);
       case "updateRestSettings":
         return protectedRequest("lifeos-core/settings", "PATCH", data);
       case "logout":

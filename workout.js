@@ -1098,10 +1098,10 @@ async function completeWorkout() {
 
   try {
 
+    const workoutId = WorkoutModule.state.workout.workout_id;
     const result = await api("finishWorkout", {
 
-      workoutId:
-        WorkoutModule.state.workout.workout_id,
+      workoutId,
 
       notes: ""
     });
@@ -1123,6 +1123,10 @@ async function completeWorkout() {
     LifeOS.navigation = ["home", "training"];
 
     showScreen("workout-summary", false);
+    if (backend) {
+      const progress = document.getElementById("workout-journey");
+      loadJourneyCard(progress, renderWorkoutReceipt, { workoutId });
+    }
 
     try {
 
@@ -1150,6 +1154,42 @@ async function completeWorkout() {
 
 // ИТОГОВАЯ СТАТИСТИКА
 
+function renderWorkoutReceipt(card, { receipt }) {
+  card.replaceChildren();
+  if (!receipt) {
+    card.append(wButton("Начисления в журнале опыта", () => openXPJournal(), "secondary"));
+    return;
+  }
+  card.append(wElement("div", "workout-title", "Опыт за тренировку"));
+  const xp = wElement("div", "workout-stat-value", "+" + formatNumber(receipt.xp) + " XP");
+  xp.style.color = "var(--ui-gold-text, #fbbf24)";
+  card.append(xp);
+  if (receipt.levelAfter > receipt.levelBefore) {
+    card.append(wElement("div", "workout-meta", "Новый уровень: " + receipt.levelAfter));
+  }
+  const balance = receipt.balance;
+  if (balance) {
+    card.append(
+      wElement("div", "workout-meta", "До уровня " + (balance.level + 1) + " · " +
+        formatNumber(balance.requiredXP - balance.currentXP) + " XP"),
+      wProgress(balance.currentXP, balance.requiredXP)
+    );
+  }
+  const noteworthy = receipt.rewards.filter(event => event.type === "quest" || event.type === "achievement");
+  const training = receipt.xp - noteworthy.reduce((sum, event) => sum + event.xp, 0);
+  card.append(wElement("div", "workout-meta", "Тренировка и подходы: +" + training + " XP"));
+  for (const skill of receipt.skills ?? []) {
+    const level = skill.levelAfter > skill.levelBefore ? " · уровень " + skill.levelAfter : "";
+    card.append(wElement("div", "workout-meta", skill.name + " · +" + skill.xp + " Skill XP" + level));
+  }
+  for (const event of noteworthy) {
+    card.append(wElement("div", "workout-meta",
+      (event.type === "quest" ? "Квест: " : "Достижение: ") + event.name + " · +" + event.xp + " XP"));
+  }
+  if (receipt.xpComplete === false) card.append(wElement("div", "workout-meta", "Часть наград ожидает синхронизации"));
+  if (receipt.recoveredXP > 0) card.append(wElement("div", "workout-meta", "Восстановлено отдельно: " + receipt.recoveredXP + " XP"));
+}
+
 function renderWorkoutSummary(result) {
 
   const content = wContent(
@@ -1167,18 +1207,10 @@ function renderWorkoutSummary(result) {
   );
 
   const summary = result.summary;
-  if (summary && Array.isArray(summary.rewards)) {
+  if (backend || Array.isArray(summary?.rewards)) {
     const card = wElement("div", "workout-card");
-    card.append(wElement("div","workout-title","Опыт за тренировку"));
-    const xp = wElement("div","workout-stat-value","+" + formatNumber(summary.xp) + " XP");
-    xp.style.color = "#fbbf24"; card.append(xp);
-    const b = summary.balance;
-    if (b) card.append(wElement("div","workout-meta","Уровень " + b.level + " · " + b.currentXP + " / " + b.requiredXP + " XP"),wProgress(b.currentXP,b.requiredXP));
-    if (!summary.xpComplete) card.append(wElement("div","workout-meta","Часть наград ожидает синхронизации"));
-    if (summary.recoveredXP > 0) card.append(wElement("div","workout-meta","Восстановлено отдельно: " + summary.recoveredXP + " XP"));
-    const training = summary.rewards.filter(e=>e.type!=="quest"&&e.type!=="achievement").reduce((n,e)=>n+e.xp,0);
-    card.append(wElement("div","workout-meta","Тренировка и подходы: +"+training+" XP"));
-    summary.rewards.filter(e=>e.type==="quest"||e.type==="achievement").forEach(e=>card.append(wElement("div","workout-meta",(e.type==="quest"?"Квест: ":"Достижение: ")+e.name+" · +"+e.xp+" XP")));
+    card.id = "workout-journey";
+    renderWorkoutReceipt(card, { receipt: Array.isArray(summary?.rewards) ? summary : null });
     content.append(card);
   } else {
     content.append(wButton("Начисления в журнале опыта", () => openXPJournal(), "secondary"));

@@ -4,6 +4,7 @@ const routes = new Map([
   ['lifeos-core/profile', ['GET']],
   ['lifeos-core/settings', ['GET', 'PATCH']],
   ['lifeos-core/sleep', ['POST']],
+  ['lifeos-core/journey', ['POST']],
   ['lifeos-core/export/preview', ['POST']],
   ['lifeos-core/export/xlsx', ['POST']],
   ['lifeos-core/export/ticket', ['POST']],
