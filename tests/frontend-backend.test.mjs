@@ -88,6 +88,7 @@ test('existing frontend connects to all five handlers through local HTTP and a c
     lifeos_core_get_settings: 'select * from public.lifeos_core_get_settings($1)',
     lifeos_core_patch_settings: 'select * from public.lifeos_core_patch_settings($1,$2,$3)',
     lifeos_account_export: 'select * from public.lifeos_account_export($1,$2,$3,$4,$5)',
+    lifeos_sleep: 'select * from public.lifeos_sleep($1,$2,$3,$4)',
     lifeos_training: 'select public.lifeos_training($1,$2,$3,$4) as result',
     lifeos_rpg: 'select public.lifeos_rpg($1,$2,$3) as result',
     lifeos_social: 'select public.lifeos_social($1,$2,$3,$4) as result'
@@ -158,6 +159,39 @@ test('existing frontend connects to all five handlers through local HTTP and a c
   assert.equal(initial.stats.workouts, 0);
   assert.equal(events.filter(event => event.path === '/functions/v1/telegram-auth').length, 1);
   assert.equal((await b.api('auth')).displayName, 'Athlete B');
+
+  const sleep = { timezone: 'UTC' };
+  const { rows: sleepGrants } = await db.query(`select
+    has_table_privilege('authenticated', 'lifeos_private.sleep_log', 'select') as direct_read,
+    has_function_privilege('authenticated', 'public.lifeos_sleep(text,date,text,jsonb)', 'execute') as direct_rpc`);
+  assert.deepEqual(sleepGrants, [{ direct_read: false, direct_rpc: false }]);
+  const { today } = await a.api('sleepLog', sleep);
+  const yesterday = new Date(Date.parse(today) - 86400000).toISOString().slice(0, 10);
+  const twoDaysAgo = new Date(Date.parse(today) - 2 * 86400000).toISOString().slice(0, 10);
+  const entry = { bed: '22:30', asleep: '23:00', wake: '07:00' };
+  const firstNight = await a.api('sleepLog', { ...sleep, date: twoDaysAgo, entry });
+  assert.equal(firstNight.entry.minutes, 480);
+  assert.equal(firstNight.entry.latencyMinutes, 30);
+  assert.equal(firstNight.series, 0);
+  const secondNight = await a.api('sleepLog', { ...sleep, date: yesterday, entry });
+  assert.equal(secondNight.series, 2);
+  assert.deepEqual(secondNight.days.slice(-3).map(day => day.minutes), [480, 480, null]);
+  const otherAccount = await b.api('sleepLog', { ...sleep, date: yesterday });
+  assert.equal(otherAccount.entry, null);
+  assert.equal(otherAccount.series, 0);
+  const shorter = await a.api('sleepLog', { ...sleep, date: yesterday, entry: { ...entry, wake: '06:59' } });
+  assert.equal(shorter.entry.minutes, 479);
+  assert.equal(shorter.series, 0);
+  const dst = await a.api('sleepLog', { timezone: 'America/New_York', date: '2024-03-10', entry });
+  assert.equal(dst.entry.minutes, 420);
+  for (const invalid of [
+    { ...sleep, date: '2026-02-30', entry },
+    { ...sleep, date: yesterday, entry: { ...entry, wake: '23:00' } },
+    { ...sleep, date: yesterday, entry: { ...entry, wake: '24:00' } },
+    { ...sleep, date: yesterday, entry, userId: 'other' }
+  ]) {
+    await assert.rejects(a.api('sleepLog', invalid), error => error.status === 400);
+  }
   assert.deepEqual(await a.api('getRestSettings'), { restTimerEnabled: true, defaultRestSec: 120 });
   assert.deepEqual(await a.api('updateRestSettings', { defaultRestSec: 75 }), { restTimerEnabled: true, defaultRestSec: 75 });
   assert.equal((await b.api('getRestSettings')).defaultRestSec, 120);

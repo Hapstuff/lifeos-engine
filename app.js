@@ -362,6 +362,11 @@ function openModule(module) {
     return;
   }
 
+  if (module === "Health") {
+    openHealth();
+    return;
+  }
+
   if (
     module === "Character" &&
     typeof openCharacter === "function"
@@ -373,7 +378,6 @@ function openModule(module) {
   const names = {
     Goals: "Цели",
     Habits: "Привычки",
-    Health: "Здоровье",
     Character: "Персонаж",
     Analytics: "Общая аналитика"
   };

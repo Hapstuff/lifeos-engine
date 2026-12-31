@@ -3,6 +3,7 @@ const routes = new Map([
   ['telegram-auth/logout', ['POST']],
   ['lifeos-core/profile', ['GET']],
   ['lifeos-core/settings', ['GET', 'PATCH']],
+  ['lifeos-core/sleep', ['POST']],
   ['lifeos-core/export/preview', ['POST']],
   ['lifeos-core/export/xlsx', ['POST']],
   ['lifeos-core/export/ticket', ['POST']],

@@ -78,12 +78,13 @@ select pg_temp.assert_true(not exists (
   where schemaname in ('public', 'lifeos_private') and tablename ilike '%finance%'
 ), 'finance tables absent');
 select pg_temp.assert_true((
-  select count(*) = 23 and bool_and(rowsecurity)
+  select count(*) filter (where (schemaname, tablename) <> ('lifeos_private', 'sleep_log')) = 23
+    and bool_and(rowsecurity)
   from pg_tables where schemaname in ('public', 'lifeos_private')
     and not (schemaname = 'lifeos_private' and tablename in (
       'telegram_auth_replays', 'telegram_sessions', 'training_requests', 'training_completions', 'social_requests'
     ))
-), 'all 23 application tables have RLS');
+), 'all 23 core application tables and the sleep log, when present, have RLS');
 select pg_temp.expect_error($q$
   insert into public.xp_ledger (user_id, source_module, source_type, source_id, event_key, xp_amount, earned_at)
   select user_id, source_module, source_type, source_id, event_key, xp_amount, earned_at from public.xp_ledger

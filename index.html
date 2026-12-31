@@ -390,6 +390,7 @@
 <link rel="stylesheet" href="character.css?v=2.0.1">
 <link rel="stylesheet" href="design-system.css?v=2.2.0">
 <link rel="stylesheet" href="theme.css?v=1.1.0">
+<link rel="stylesheet" href="sleep.css?v=1.0.0">
 </head>
 
 <body>
@@ -595,6 +596,34 @@
 
   </section>
 
+<section id="screen-health" class="screen">
+  <header class="page-header">
+    <button type="button" class="back-button" aria-label="Назад" onclick="goBack()">‹</button>
+    <h1 class="page-title">Здоровье</h1>
+  </header>
+  <section class="account-panel" aria-labelledby="sleep-heading">
+    <h3 id="sleep-heading">Сон</h3>
+    <form id="sleep-form">
+      <label class="sleep-field">Дата пробуждения <input type="date" name="date" required></label>
+      <div class="sleep-times">
+        <label class="sleep-field">Лёг <input type="time" name="bed" required></label>
+        <label class="sleep-field">Уснул <input type="time" name="asleep" required></label>
+        <label class="sleep-field">Проснулся <input type="time" name="wake" required></label>
+      </div>
+      <output id="sleep-duration" aria-live="polite"></output>
+      <button type="submit" class="workout-primary" disabled>Сохранить сон</button>
+      <button type="button" id="sleep-retry" class="refresh-button" hidden>Повторить загрузку</button>
+      <p id="sleep-status" role="status"></p>
+    </form>
+  </section>
+  <section class="account-panel" aria-labelledby="sleep-series-heading">
+    <h3 id="sleep-series-heading">Серия сна</h3>
+    <strong id="sleep-series"></strong>
+    <p>🌙 за день с 8 часами сна или больше</p>
+    <div id="sleep-days" class="sleep-days" role="group" aria-label="Сон за последние 14 дней"></div>
+  </section>
+</section>
+
 <section id="screen-account-settings" class="screen">
 <header class="page-header"><button class="back-button" onclick="goBack()">‹</button><div class="page-title">Настройки</div></header>
 <div class="section-title">АККАУНТ</div><button class="account-action" onclick="openPrivacySettings()">Приватность<small>Видимость профиля и показателей</small></button><button class="account-action" onclick="openBlockedSettings()">Заблокированные пользователи<small>Управление блокировками</small></button><div class="section-title">СИСТЕМА</div>
@@ -667,8 +696,9 @@
 <section id="screen-friend-profile" class="screen"><header class="page-header"><button class="back-button" onclick="goBack()" aria-label="Назад">‹</button><div class="page-title">Профиль друга</div><button type="button" class="fr-button fp-refresh" onclick="fpLoad()">Обновить</button></header><p id="fp-status" role="status" aria-live="polite"></p><div id="fp-content"></div></section>
 <!-- LifeOS local backend configuration -->
 <script src="exercise-icons.js?v=2.3.0"></script>
-<script src="backend-client.js?v=1.1.0"></script>
-<script src="app.js?v=2.0.0-dev2"></script>
+<script src="backend-client.js?v=1.2.0"></script>
+<script src="app.js?v=2.0.0-dev3"></script>
+<script src="sleep.js?v=1.0.0"></script>
 <script src="exercises.js?v=2.0.0"></script>
 <script src="programs.js?v=2.3.0"></script>
 <script src="workout.js?v=2.6.0"></script>

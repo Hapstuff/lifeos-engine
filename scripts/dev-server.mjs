@@ -17,7 +17,7 @@ const contentTypes = new Map([
   ['.webp', 'image/webp']
 ]);
 
-const edgePath = /^\/functions\/v1\/(?:telegram-auth(?:\/logout)?|lifeos-(?:training|rpg|social)|lifeos-core\/(?:profile|settings|export\/(?:preview|xlsx|ticket)))$/;
+const edgePath = /^\/functions\/v1\/(?:telegram-auth(?:\/logout)?|lifeos-(?:training|rpg|social)|lifeos-core\/(?:profile|settings|sleep|export\/(?:preview|xlsx|ticket)))$/;
 const exportFilePath = /^\/functions\/v1\/lifeos-core\/export\/file\/[A-Za-z0-9_-]{50,1000}\/lifeos-export\.xlsx$/;
 
 async function proxyEdgeRequest(request, response, backendOrigin) {

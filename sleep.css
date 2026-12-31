@@ -1,0 +1,64 @@
+.sleep-field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.sleep-times,
+.sleep-days {
+  display: grid;
+  gap: 6px;
+}
+
+.sleep-times {
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  margin-top: 10px;
+}
+
+.sleep-field input {
+  width: 100%;
+}
+
+#sleep-duration {
+  display: block;
+  margin: 12px 0;
+}
+
+#sleep-duration:empty {
+  display: none;
+}
+
+#sleep-form > button:not([hidden]) {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.sleep-days {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.sleep-day {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-height: 44px;
+  min-width: 0;
+  padding: 3px 0;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--ui-inset, #111827);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.sleep-day[data-goal="true"] {
+  background: var(--ui-accent-soft, #312e81);
+  color: var(--text);
+}
+
+.sleep-day[aria-pressed="true"] {
+  border-color: var(--accent);
+}
