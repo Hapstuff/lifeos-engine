@@ -18,6 +18,43 @@ test('frontend scripts parse', async () => {
   }
 });
 
+test('theme buttons restore saved choices and keep the previous LifeOS default', async () => {
+  const source = await readFile(new URL('../theme.js', import.meta.url), 'utf8');
+  let saved = 'dark';
+  function openSettings() {
+    const root = { dataset: {} };
+    const buttons = ['lifeos', 'light', 'black'].map(themeOption => ({
+      dataset: { themeOption },
+      setAttribute(name, value) { this[name] = value; },
+      addEventListener(event, handler) { this[event] = handler; }
+    }));
+    runInContext(source, createContext({
+      document: {
+        documentElement: root,
+        querySelectorAll: () => buttons,
+        addEventListener: (_, ready) => ready()
+      },
+      localStorage: {
+        getItem: () => saved,
+        setItem: (key, value) => {
+          assert.equal(key, 'lifeos.theme');
+          saved = value;
+        }
+      }
+    }));
+    return { root, buttons };
+  }
+  const { root, buttons } = openSettings();
+  assert.equal(root.dataset.theme, 'lifeos');
+  assert.deepEqual(buttons.map(button => button['aria-pressed']), ['true', 'false', 'false']);
+  buttons[2].click();
+  assert.equal(root.dataset.theme, 'black');
+  assert.deepEqual(buttons.map(button => button['aria-pressed']), ['false', 'false', 'true']);
+  assert.equal(openSettings().root.dataset.theme, 'black');
+  buttons[1].click();
+  assert.equal(openSettings().root.dataset.theme, 'light');
+});
+
 test('local frontend serves assets and isolates production', async t => {
   const server = await createDevServer();
   server.listen(0, '127.0.0.1');

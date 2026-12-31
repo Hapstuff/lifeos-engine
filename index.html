@@ -8,7 +8,7 @@
 
   <title>LifeOS Engine</title>
 
-  <script src="theme.js?v=1.0.0"></script>
+  <script src="theme.js?v=1.1.0"></script>
 
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
@@ -389,7 +389,7 @@
 <link rel="stylesheet" href="skills.css?v=1.0.1">
 <link rel="stylesheet" href="character.css?v=2.0.1">
 <link rel="stylesheet" href="design-system.css?v=2.2.0">
-<link rel="stylesheet" href="theme.css?v=1.0.0">
+<link rel="stylesheet" href="theme.css?v=1.1.0">
 </head>
 
 <body>
@@ -598,10 +598,14 @@
 <section id="screen-account-settings" class="screen">
 <header class="page-header"><button class="back-button" onclick="goBack()">‹</button><div class="page-title">Настройки</div></header>
 <div class="section-title">АККАУНТ</div><button class="account-action" onclick="openPrivacySettings()">Приватность<small>Видимость профиля и показателей</small></button><button class="account-action" onclick="openBlockedSettings()">Заблокированные пользователи<small>Управление блокировками</small></button><div class="section-title">СИСТЕМА</div>
-<label class="theme-setting" for="light-theme">
-  <span>Светлая тема</span>
-  <input id="light-theme" class="theme-switch" type="checkbox" role="switch">
-</label>
+<section class="account-panel theme-setting" aria-labelledby="theme-heading">
+  <h3 id="theme-heading">Тема приложения</h3>
+  <div class="theme-options" role="group" aria-labelledby="theme-heading">
+    <button type="button" data-theme-option="lifeos" aria-pressed="true">Live OS</button>
+    <button type="button" data-theme-option="light" aria-pressed="false">Светлая</button>
+    <button type="button" data-theme-option="black" aria-pressed="false">Чёрная</button>
+  </div>
+</section>
 <button class="account-action" id="account-export-action" onclick="openAccountExport()">Данные и экспорт<small>История и статистика в Excel</small></button>
 <form class="account-panel" id="rest-settings-form" hidden>
   <h3>Отдых между подходами</h3>
