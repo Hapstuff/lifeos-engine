@@ -485,7 +485,42 @@ async function restoreRestTimer() {
 
 const restOriginalApi = api;
 
+function activateSavedSetTimer(workout) {
+  const set = workout.sets.at(-1);
+  if (!set || set.rest_ended_at || set.planned_rest_sec == null || !set.set_finished_at) {
+    hideRestTimer();
+    return;
+  }
+  const started = Date.parse(set.set_finished_at);
+  const ends = started + set.planned_rest_sec * 1000;
+  activateRestTimer({
+    setId: set.set_id,
+    setNumber: set.set_number,
+    exerciseName: workout.exercises.find(exercise => exercise.plan_exercise_id === set.plan_exercise_id)?.name,
+    plannedRestSec: set.planned_rest_sec,
+    startedAt: set.set_finished_at,
+    endsAt: new Date(ends).toISOString()
+  });
+}
+
 api = async function(action, data = {}) {
+
+  if (backend && action === "logSet") {
+    if (RestTimer.busy) throw new Error("Дождись обновления таймера");
+    restSetBusy(true);
+    try {
+      // The write closes the previous rest interval and returns the saved set.
+      const state = await restOriginalApi(action, data);
+      try {
+        activateSavedSetTimer(state);
+      } catch (error) {
+        console.error("Rest timer could not display the saved set", error.message);
+      }
+      return state;
+    } finally {
+      restSetBusy(false);
+    }
+  }
 
   if (action === "cancelFreeWorkout") {
     if (RestTimer.busy) throw new Error("Дождись обновления таймера");

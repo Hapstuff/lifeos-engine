@@ -959,6 +959,7 @@ function renderWorkoutExercise(planExerciseId) {
   submit.type = "submit";
 
   const errorBox = wElement("div", "workout-error");
+  errorBox.setAttribute("role", "status");
 
   form.append(
     typeField,
@@ -980,6 +981,7 @@ function renderWorkoutExercise(planExerciseId) {
     submit.disabled = true;
     submit.textContent = "Сохранение...";
     errorBox.textContent = "";
+    let requiresRefresh = false;
 
     try {
 
@@ -1015,18 +1017,33 @@ function renderWorkoutExercise(planExerciseId) {
 
     } catch (error) {
 
-      errorBox.textContent =
-        error.message +
-        ". Перед повторной записью обнови тренировку.";
-
-      submit.textContent = "Записать подход";
-
-      // Не повторяем запрос автоматически:
-      // запись могла сохраниться на сервере.
+      errorBox.textContent = error.message;
+      if (backend && (!error.status || error.status >= 500)) {
+        requiresRefresh = true;
+        try {
+          const current = await api("getWorkoutState", { workoutId: state.workout.workout_id });
+          const knownSets = new Set(state.sets.map(set => set.set_id));
+          if (current.sets.some(set => !knownSets.has(set.set_id) &&
+            String(set.plan_exercise_id) === String(planExerciseId))) {
+            WorkoutModule.state = current;
+            renderActiveWorkout();
+            renderWorkoutExercise(planExerciseId);
+            return;
+          }
+        } catch {
+          // Keep the manual refresh available when the write could not be confirmed.
+        }
+      }
+      if (!backend || requiresRefresh) {
+        requiresRefresh = true;
+        errorBox.textContent = error.message + ". Проверь список через «Обновить подходы» перед повтором.";
+      }
 
     } finally {
 
       WorkoutModule.busy = false;
+      submit.disabled = requiresRefresh;
+      submit.textContent = "✓ Записать подход";
     }
   };
 

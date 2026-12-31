@@ -121,7 +121,7 @@ test('existing frontend connects to all five handlers through local HTTP and a c
   const html = await page.text();
   const config = html.match(/<script>(window\.LIFEOS_LOCAL_BACKEND = .*?;)<\/script>/)?.[1];
   assert.ok(config);
-  const scripts = await Promise.all(['backend-client.js', 'app.js', 'journey.js', 'workout.js', 'analytics.js'].map(async file => {
+  const scripts = await Promise.all(['backend-client.js', 'app.js', 'journey.js', 'workout.js', 'analytics.js', 'rest-timer.js'].map(async file => {
     const response = await fetch(frontendOrigin + '/' + file);
     assert.ok(response.ok);
     return response.text();
@@ -139,7 +139,7 @@ test('existing frontend connects to all five handlers through local HTTP and a c
     const window = { Telegram: { WebApp: { initData: initData(id, name) } } };
     const context = createContext({
       window, console, crypto, AbortController, setTimeout, clearTimeout, TypeError,
-      document: { addEventListener() {}, createElement: node, getElementById(id) {
+      document: { addEventListener() {}, querySelectorAll: () => [], createElement: node, getElementById(id) {
         if (!elements.has(id)) elements.set(id, node());
         return elements.get(id);
       } },
@@ -150,6 +150,7 @@ test('existing frontend connects to all five handlers through local HTTP and a c
       }
     });
     for (const script of [config, ...scripts]) runInContext(script, context);
+    runInContext('activateRestTimer = timer => { RestTimer.timer = timer; }; hideRestTimer = () => {};', context);
     return { calls, context, elements, api: runInContext('api', context) };
   };
 
@@ -211,8 +212,12 @@ test('existing frontend connects to all five handlers through local HTTP and a c
   const state = await a.api('startWorkout', { dayId: day.day_id });
   const workoutId = state.workout.workout_id;
   const planExerciseId = state.exercises[0].plan_exercise_id;
+  const beforeLog = events.length;
   const logged = await a.api('logSet', { workoutId, planExerciseId, options: { type: 'working', techniqueOk: true, reps: 12 } });
   assert.equal(logged.sets.length, 1);
+  assert.equal(logged.sets[0].technique_ok, true);
+  assert.equal(runInContext('RestTimer.timer.setId', a.context), logged.sets[0].set_id);
+  assert.deepEqual(events.slice(beforeLog).map(event => event.action), ['logSet', 'logSet']);
   const writes = events.filter(event => event.action === 'logSet');
   assert.equal(writes.length, 2);
   assert.equal(writes[0].requestId, writes[1].requestId);
@@ -307,8 +312,11 @@ test('existing frontend connects to all five handlers through local HTTP and a c
   assert.equal((await a.api('getExportPreview', { ...dated, from: '2000-01-01', to: '2000-01-01' })).sheets[0].rows, 0);
 
   // Insert completed training fixtures through the same status transition as the API.
-  await db.query(`insert into public.workouts (user_id, day_id, started_at, status)
-    values ($1,$2,now()-interval '25 minutes','active')`, [user.userId, day.day_id]);
+  const { rows: [followup] } = await db.query(`insert into public.workouts (user_id, day_id, started_at, status)
+    values ($1,$2,now()-interval '25 minutes','active') returning id`, [user.userId, day.day_id]);
+  const uncheckedSet = await a.api('logSet', { workoutId: followup.id, planExerciseId,
+    options: { type: 'working', techniqueOk: false, reps: 12 } });
+  assert.equal(uncheckedSet.sets[0].technique_ok, false);
   await db.query(`update public.workouts set status='completed', finished_at=clock_timestamp()
     where user_id=$1 and status='active'`, [user.userId]);
   await a.api('getJourney', { path: 'strength' });
