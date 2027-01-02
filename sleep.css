@@ -1,5 +1,6 @@
 .sleep-field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 5px;
   min-width: 0;
   font-size: 13px;
@@ -13,12 +14,22 @@
 }
 
 .sleep-times {
-  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-top: 10px;
 }
 
 .sleep-field input {
+  box-sizing: border-box;
+  display: block;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 480px) {
+  .sleep-times {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 #sleep-duration {
